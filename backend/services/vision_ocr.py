@@ -13,6 +13,7 @@ import httpx
 GEMINI_SCHEMA: dict[str, Any] = {
     "type": "OBJECT",
     "properties": {
+        "product_detected": {"type": "BOOLEAN"},
         "product_name": {"type": "STRING"},
         "brand": {"type": "STRING"},
         "category": {"type": "STRING"},
@@ -23,7 +24,16 @@ GEMINI_SCHEMA: dict[str, Any] = {
         "confidence": {"type": "NUMBER"},
         "notes": {"type": "STRING"},
     },
-    "required": ["product_name", "brand", "category", "net_weight", "unit", "price", "confidence"],
+    "required": [
+        "product_detected",
+        "product_name",
+        "brand",
+        "category",
+        "net_weight",
+        "unit",
+        "price",
+        "confidence",
+    ],
 }
 
 
@@ -52,10 +62,11 @@ async def extract_product_from_image(
         b64 = base64.b64encode(image_bytes).decode("utf-8")
         prompt = (
             "You are a Philippine retail price & shrinkflation OCR extractor. "
-            "Examine this product packaging, barcode, or shelf price tag (including crinkled sachets "
-            "or handwritten sari-sari boards). Extract the product name, brand, category "
-            "(Instant Noodles, Coffee & Beverages, Canned Goods, Condiments, Dairy & Milk, Snacks, Household), "
-            "net weight/volume as a number, unit (g, ml, kg, or l), retail price in PHP, "
+            "First verify if a real retail product, packaging, barcode, or shelf price tag is clearly visible. "
+            "If the image is black, blank, obscured, or shows no retail item, set product_detected=false and confidence=0. "
+            "Otherwise set product_detected=true and extract the product name, brand, category "
+            "(Instant Noodles, Coffee & Beverages, Canned Goods, Condiments, Dairy & Milk, Personal Care, Snacks, Household), "
+            "net weight/volume as a number, unit (g, ml, kg, or l), retail price in PHP (0 if not visible and no hint), "
             "optional barcode digits if visible, confidence (0-1), and brief OCR notes."
         )
         if hint_text:
@@ -84,24 +95,39 @@ async def extract_product_from_image(
                 data = resp.json()
                 raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
                 parsed = json.loads(raw_text)
-                w, u = _normalize_weight_unit(float(parsed["net_weight"]), str(parsed["unit"]))
-                return {
-                    "product_name": parsed["product_name"].strip(),
-                    "brand": parsed.get("brand", "Generic").strip(),
-                    "category": parsed.get("category", "Pantry").strip(),
-                    "net_weight": w,
-                    "unit": u,
-                    "price": round(float(parsed["price"]), 2),
-                    "barcode": parsed.get("barcode", "") or None,
-                    "confidence": round(float(parsed.get("confidence", 0.9)), 2),
-                    "extractor": f"gemini:{model}",
-                    "notes": parsed.get("notes", "Extracted via Gemini Multimodal Vision."),
-                }
+        except httpx.HTTPStatusError as exc:
+            raise ValueError(
+                f"Gemini Vision API error ({exc.response.status_code}). Check your GEMINI_API_KEY or model quota."
+            ) from exc
         except Exception as exc:
-            # Never crash live demo if quota/Wi-Fi fails; fall back cleanly and surface note
-            fallback = _heuristic_image_fallback(filename=filename, hint_text=hint_text)
-            fallback["notes"] = f"Gemini fallback active ({type(exc).__name__}); verify extracted fields."
-            return fallback
+            raise ValueError(f"Vision OCR failed ({type(exc).__name__}). Try retaking a clear photo.") from exc
+
+        if not parsed.get("product_detected") or float(parsed.get("confidence", 0)) < 0.3:
+            raise ValueError("No retail product or price tag detected in the image. Frame the item clearly and try again.")
+
+        price_val = round(float(parsed.get("price", 0)), 2)
+        weight_val = float(parsed.get("net_weight", 0))
+        if weight_val <= 0:
+            raise ValueError("Could not read net weight/volume (g/mL) from the image. Try a closer shot or add a note.")
+        if price_val <= 0:
+            raise ValueError(
+                f"Detected {parsed.get('product_name', 'product')} ({weight_val:g}{parsed.get('unit', 'g')}), "
+                "but no price tag was visible. Include the price tag or type e.g. '10 pesos' in the note box."
+            )
+
+        w, u = _normalize_weight_unit(weight_val, str(parsed["unit"]))
+        return {
+            "product_name": parsed["product_name"].strip(),
+            "brand": parsed.get("brand", "Generic").strip(),
+            "category": parsed.get("category", "Pantry").strip(),
+            "net_weight": w,
+            "unit": u,
+            "price": price_val,
+            "barcode": parsed.get("barcode", "") or None,
+            "confidence": round(float(parsed.get("confidence", 0.9)), 2),
+            "extractor": f"gemini:{model}",
+            "notes": parsed.get("notes", "Extracted via Gemini Multimodal Vision."),
+        }
 
     return _heuristic_image_fallback(filename=filename, hint_text=hint_text)
 

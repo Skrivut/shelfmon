@@ -48,6 +48,13 @@ export default function ScannerTab({ onScanSuccess, onCompareProduct }) {
     return () => stopCamera();
   }, []);
 
+  useEffect(() => {
+    if (cameraActive && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [cameraActive]);
+
   const stopCamera = () => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
@@ -58,6 +65,7 @@ export default function ScannerTab({ onScanSuccess, onCompareProduct }) {
 
   const startCamera = async () => {
     setCameraWarning("");
+    setError("");
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setCameraWarning("Live viewfinder needs HTTPS. Use Phone Camera below instead.");
       return;
@@ -68,22 +76,42 @@ export default function ScannerTab({ onScanSuccess, onCompareProduct }) {
         audio: false,
       });
       streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
       setCameraActive(true);
     } catch {
-      setCameraWarning("Camera blocked or requires HTTPS. Use Phone Camera below.");
+      setCameraWarning("Camera blocked or no camera found. Use Phone Camera below.");
     }
   };
 
   const captureFromVideo = () => {
     if (!videoRef.current) return;
     const video = videoRef.current;
+    if (!video.videoWidth || !video.videoHeight) {
+      setError("Camera feed isn't ready yet (no video signal). Wait a moment or use Phone Camera.");
+      return;
+    }
     const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth || 640;
-    canvas.height = video.videoHeight || 480;
-    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    // Guard against completely black/blank camera frames
+    const sample = ctx.getImageData(
+      Math.floor(canvas.width * 0.25),
+      Math.floor(canvas.height * 0.25),
+      Math.min(40, canvas.width),
+      Math.min(40, canvas.height)
+    ).data;
+    let maxLuminance = 0;
+    for (let i = 0; i < sample.length; i += 4) {
+      const lum = sample[i] + sample[i + 1] + sample[i + 2];
+      if (lum > maxLuminance) maxLuminance = lum;
+    }
+    if (maxLuminance < 18) {
+      setError("Captured frame is completely black. Check camera cover/permissions or use Phone Camera.");
+      return;
+    }
+
     canvas.toBlob(
       async (blob) => {
         if (!blob) return;

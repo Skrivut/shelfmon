@@ -325,12 +325,15 @@ async def scan_image(
     if not image_bytes:
         raise HTTPException(status_code=400, detail="Uploaded image is empty")
 
-    extracted = await extract_product_from_image(
-        image_bytes=image_bytes,
-        mime_type=file.content_type or "image/jpeg",
-        filename=file.filename or "",
-        hint_text=hint_text,
-    )
+    try:
+        extracted = await extract_product_from_image(
+            image_bytes=image_bytes,
+            mime_type=file.content_type or "image/jpeg",
+            filename=file.filename or "",
+            hint_text=hint_text,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return _process_verified_scan(
         extracted=extracted,
         store_name=store_name,
