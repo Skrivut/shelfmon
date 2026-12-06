@@ -1,4 +1,4 @@
-"""Google Gemini 2.5 Flash Multimodal Vision OCR + Zero-Setup Demo Fallback."""
+"""Google Gemini Multimodal Vision OCR + Zero-Setup Demo Fallback."""
 
 from __future__ import annotations
 
@@ -48,15 +48,41 @@ def _normalize_weight_unit(weight: float, unit: str) -> tuple[float, str]:
     return round(weight, 2), "g"
 
 
+DEFAULT_FLASH_CANDIDATES = [
+    "gemini-3.8-flash",
+    "gemini-flash-latest",
+    "gemini-3.5-flash-lite",
+    "gemini-2.5-flash",
+]
+
+
+async def _discover_flash_model(client: httpx.AsyncClient, api_key: str) -> str | None:
+    """Query Gemini /v1beta/models to find an active Flash model supporting generateContent."""
+    resp = await client.get(
+        "https://generativelanguage.googleapis.com/v1beta/models",
+        headers={"x-goog-api-key": api_key},
+    )
+    if resp.status_code != 200:
+        return None
+    models = resp.json().get("models", [])
+    flash_hits = [
+        m["name"].removeprefix("models/")
+        for m in models
+        if "flash" in m.get("name", "").lower()
+        and "generateContent" in m.get("supportedGenerationMethods", [])
+    ]
+    return flash_hits[0] if flash_hits else None
+
+
 async def extract_product_from_image(
     image_bytes: bytes,
     mime_type: str,
     filename: str = "",
     hint_text: str = "",
 ) -> dict[str, Any]:
-    """Call Gemini 2.5 Flash Vision API with structured JSON schema, or fall back cleanly."""
+    """Call Gemini Multimodal Vision API with structured JSON schema, or fall back cleanly."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    env_model = os.getenv("GEMINI_MODEL", "").strip()
 
     if api_key:
         b64 = base64.b64encode(image_bytes).decode("utf-8")
@@ -77,7 +103,7 @@ async def extract_product_from_image(
                 {
                     "parts": [
                         {"text": prompt},
-                        {"inline_data": {"mime_type": mime_type or "image/jpeg", "data": b64}},
+                        {"inlineData": {"mimeType": mime_type or "image/jpeg", "data": b64}},
                     ]
                 }
             ],
@@ -87,20 +113,65 @@ async def extract_product_from_image(
                 "temperature": 0.1,
             },
         }
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+
+        candidates: list[str] = []
+        for m in ([env_model] if env_model else []) + DEFAULT_FLASH_CANDIDATES:
+            if m and m not in candidates:
+                candidates.append(m)
+
+        used_model = candidates[0]
+        parsed: dict[str, Any] | None = None
+        last_status = 0
+        last_detail = ""
+
         try:
             async with httpx.AsyncClient(timeout=25.0) as client:
-                resp = await client.post(url, json=payload)
-                resp.raise_for_status()
-                data = resp.json()
-                raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
-                parsed = json.loads(raw_text)
-        except httpx.HTTPStatusError as exc:
-            raise ValueError(
-                f"Gemini Vision API error ({exc.response.status_code}). Check your GEMINI_API_KEY or model quota."
-            ) from exc
+                for candidate in candidates:
+                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}:generateContent"
+                    resp = await client.post(
+                        url,
+                        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                        json=payload,
+                    )
+                    if resp.status_code == 404:
+                        last_status = 404
+                        continue
+                    if resp.status_code >= 400:
+                        last_status = resp.status_code
+                        last_detail = resp.text[:160]
+                        break
+                    data = resp.json()
+                    raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+                    parsed = json.loads(raw_text)
+                    used_model = candidate
+                    break
+
+                if parsed is None and last_status == 404:
+                    discovered = await _discover_flash_model(client, api_key)
+                    if discovered:
+                        resp = await client.post(
+                            f"https://generativelanguage.googleapis.com/v1beta/models/{discovered}:generateContent",
+                            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                            json=payload,
+                        )
+                        if resp.status_code < 400:
+                            data = resp.json()
+                            raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+                            parsed = json.loads(raw_text)
+                            used_model = discovered
+                        else:
+                            last_status = resp.status_code
+                            last_detail = resp.text[:160]
+        except ValueError:
+            raise
         except Exception as exc:
             raise ValueError(f"Vision OCR failed ({type(exc).__name__}). Try retaking a clear photo.") from exc
+
+        if parsed is None:
+            raise ValueError(
+                f"Gemini Vision API error ({last_status or 'unknown'}). "
+                f"{last_detail or 'Check your GEMINI_API_KEY or model quota.'}"
+            )
 
         if not parsed.get("product_detected") or float(parsed.get("confidence", 0)) < 0.3:
             raise ValueError("No retail product or price tag detected in the image. Frame the item clearly and try again.")
@@ -125,7 +196,7 @@ async def extract_product_from_image(
             "price": price_val,
             "barcode": parsed.get("barcode", "") or None,
             "confidence": round(float(parsed.get("confidence", 0.9)), 2),
-            "extractor": f"gemini:{model}",
+            "extractor": f"gemini:{used_model}",
             "notes": parsed.get("notes", "Extracted via Gemini Multimodal Vision."),
         }
 
