@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { BarChart2, Cpu, Layers, ScanLine } from "lucide-react";
+import { BarChart2, Cpu, HelpCircle, Layers, ScanLine } from "lucide-react";
 import { api } from "./api";
 import CompareTab from "./components/CompareTab";
+import GuideModal from "./components/GuideModal";
 import MlLabTab from "./components/MlLabTab";
 import ScannerTab from "./components/ScannerTab";
 import ShelfDexTab from "./components/ShelfDexTab";
@@ -18,6 +19,7 @@ export default function App() {
   const [health, setHealth] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [focusProductId, setFocusProductId] = useState(null);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   useEffect(() => {
     api.getHealth().then(setHealth).catch(() => {});
@@ -50,15 +52,27 @@ export default function App() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-[10px] font-semibold">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  health ? "bg-emerald-400" : "animate-pulse bg-amber-400"
-                }`}
-              />
-              <span className="text-slate-300">
-                {health ? (health.gemini_mode === "live" ? "Vision Live" : "Demo Mode") : "Connecting"}
-              </span>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-[10px] font-semibold">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    health ? "bg-emerald-400" : "animate-pulse bg-amber-400"
+                  }`}
+                />
+                <span className="text-slate-300">
+                  {health ? (health.gemini_mode === "live" ? "Vision Live" : "Demo Mode") : "Connecting"}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setGuideOpen(true)}
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-800 bg-slate-900 text-slate-300 transition hover:border-emerald-500/60 hover:text-emerald-400"
+                aria-label="Open app tutorial"
+                title="How to use ShelfMon"
+              >
+                <HelpCircle className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </header>
@@ -113,6 +127,7 @@ export default function App() {
             })}
           </div>
         </nav>
+        <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
       </div>
     </div>
   );
