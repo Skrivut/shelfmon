@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run ShelfMon Backend (FastAPI)",
+      "type": "shell",
+      "command": "python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Run ShelfMon Frontend (Vite Mobile Dev)",
+      "type": "shell",
+      "command": "npm.cmd run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Start Full ShelfMon Stack",
+      "dependsOn": [
+        "Run ShelfMon Backend (FastAPI)",
+        "Run ShelfMon Frontend (Vite Mobile Dev)"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

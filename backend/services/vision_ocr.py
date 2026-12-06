@@ -1,0 +1,203 @@
+"""Google Gemini 2.5 Flash Multimodal Vision OCR + Zero-Setup Demo Fallback."""
+
+from __future__ import annotations
+
+import base64
+import json
+import os
+import re
+from typing import Any
+
+import httpx
+
+GEMINI_SCHEMA: dict[str, Any] = {
+    "type": "OBJECT",
+    "properties": {
+        "product_name": {"type": "STRING"},
+        "brand": {"type": "STRING"},
+        "category": {"type": "STRING"},
+        "net_weight": {"type": "NUMBER"},
+        "unit": {"type": "STRING", "enum": ["g", "ml", "kg", "l"]},
+        "price": {"type": "NUMBER"},
+        "barcode": {"type": "STRING"},
+        "confidence": {"type": "NUMBER"},
+        "notes": {"type": "STRING"},
+    },
+    "required": ["product_name", "brand", "category", "net_weight", "unit", "price", "confidence"],
+}
+
+
+def _normalize_weight_unit(weight: float, unit: str) -> tuple[float, str]:
+    u = unit.lower().strip()
+    if u == "kg":
+        return round(weight * 1000.0, 2), "g"
+    if u == "l":
+        return round(weight * 1000.0, 2), "ml"
+    if u in ("g", "ml"):
+        return round(weight, 2), u
+    return round(weight, 2), "g"
+
+
+async def extract_product_from_image(
+    image_bytes: bytes,
+    mime_type: str,
+    filename: str = "",
+    hint_text: str = "",
+) -> dict[str, Any]:
+    """Call Gemini 2.5 Flash Vision API with structured JSON schema, or fall back cleanly."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+
+    if api_key:
+        b64 = base64.b64encode(image_bytes).decode("utf-8")
+        prompt = (
+            "You are a Philippine retail price & shrinkflation OCR extractor. "
+            "Examine this product packaging, barcode, or shelf price tag (including crinkled sachets "
+            "or handwritten sari-sari boards). Extract the product name, brand, category "
+            "(Instant Noodles, Coffee & Beverages, Canned Goods, Condiments, Dairy & Milk, Snacks, Household), "
+            "net weight/volume as a number, unit (g, ml, kg, or l), retail price in PHP, "
+            "optional barcode digits if visible, confidence (0-1), and brief OCR notes."
+        )
+        if hint_text:
+            prompt += f" User context hint: {hint_text}"
+
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {"text": prompt},
+                        {"inline_data": {"mime_type": mime_type or "image/jpeg", "data": b64}},
+                    ]
+                }
+            ],
+            "generationConfig": {
+                "responseMimeType": "application/json",
+                "responseSchema": GEMINI_SCHEMA,
+                "temperature": 0.1,
+            },
+        }
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        try:
+            async with httpx.AsyncClient(timeout=25.0) as client:
+                resp = await client.post(url, json=payload)
+                resp.raise_for_status()
+                data = resp.json()
+                raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+                parsed = json.loads(raw_text)
+                w, u = _normalize_weight_unit(float(parsed["net_weight"]), str(parsed["unit"]))
+                return {
+                    "product_name": parsed["product_name"].strip(),
+                    "brand": parsed.get("brand", "Generic").strip(),
+                    "category": parsed.get("category", "Pantry").strip(),
+                    "net_weight": w,
+                    "unit": u,
+                    "price": round(float(parsed["price"]), 2),
+                    "barcode": parsed.get("barcode", "") or None,
+                    "confidence": round(float(parsed.get("confidence", 0.9)), 2),
+                    "extractor": f"gemini:{model}",
+                    "notes": parsed.get("notes", "Extracted via Gemini Multimodal Vision."),
+                }
+        except Exception as exc:
+            # Never crash live demo if quota/Wi-Fi fails; fall back cleanly and surface note
+            fallback = _heuristic_image_fallback(filename=filename, hint_text=hint_text)
+            fallback["notes"] = f"Gemini fallback active ({type(exc).__name__}); verify extracted fields."
+            return fallback
+
+    return _heuristic_image_fallback(filename=filename, hint_text=hint_text)
+
+
+def _heuristic_image_fallback(filename: str = "", hint_text: str = "") -> dict[str, Any]:
+    """Deterministic fallback when running offline without GEMINI_API_KEY."""
+    combined = f"{filename} {hint_text}".strip()
+    if combined:
+        parsed = parse_spoken_or_text_entry(combined)
+        if parsed["price"] > 0:
+            parsed["extractor"] = "offline_heuristic_ocr"
+            parsed["notes"] = "Demo/Offline mode (set GEMINI_API_KEY in .env for live image OCR)."
+            return parsed
+
+    return {
+        "product_name": "Lucky Me! Pancit Canton Chilimansi",
+        "brand": "Lucky Me!",
+        "category": "Instant Noodles",
+        "net_weight": 60.0,
+        "unit": "g",
+        "price": 17.50,
+        "barcode": "4807770270017",
+        "confidence": 0.84,
+        "extractor": "demo_ocr_simulator",
+        "notes": "Demo OCR extraction (add GEMINI_API_KEY in .env to enable live camera Vision OCR).",
+    }
+
+
+def parse_spoken_or_text_entry(text: str) -> dict[str, Any]:
+    """Extract product name, weight, unit, and PHP price from voice transcript or quick note."""
+    raw = text.strip()
+    lower = raw.lower()
+
+    # Detect weight e.g. "60g", "60 grams", "200 ml", "1.5l", "1 kg"
+    weight = 60.0
+    unit = "g"
+    w_match = re.search(r"(\d+(?:\.\d+)?)\s*(kg|grams?|g|ml|milliliters?|liters?|l)\b", lower)
+    if w_match:
+        val = float(w_match.group(1))
+        u_raw = w_match.group(2)
+        if u_raw.startswith("kg"):
+            weight, unit = val * 1000.0, "g"
+        elif u_raw.startswith("l") or u_raw.startswith("liter"):
+            weight, unit = val * 1000.0, "ml"
+        elif u_raw.startswith("m"):
+            weight, unit = val, "ml"
+        else:
+            weight, unit = val, "g"
+
+    # Detect price e.g. "₱17.50", "17.50 pesos", "php 18", or trailing number not used as weight
+    price = 0.0
+    p_match = re.search(r"(?:₱|php|p\s*)(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:pesos?|php)\b", lower)
+    if p_match:
+        price = float(p_match.group(1) or p_match.group(2))
+    else:
+        # Fallback: find numbers not immediately followed by weight unit
+        cleaned_no_weight = re.sub(r"\d+(?:\.\d+)?\s*(?:kg|grams?|g|ml|milliliters?|liters?|l)\b", "", lower)
+        nums = re.findall(r"\b\d+(?:\.\d+)?\b", cleaned_no_weight)
+        if nums:
+            price = float(nums[-1])
+
+    # Strip weight & price tokens to isolate product name
+    name_guess = re.sub(r"(?:₱|php)\s*\d+(?:\.\d+)?", "", raw, flags=re.IGNORECASE)
+    name_guess = re.sub(r"\b\d+(?:\.\d+)?\s*(?:pesos?|php|kg|grams?|g|ml|milliliters?|liters?|l)\b", "", name_guess, flags=re.IGNORECASE)
+    name_guess = re.sub(r"\b\d+(?:\.\d+)?\b", "", name_guess)
+    name_guess = re.sub(r"\s+", " ", name_guess).strip(" ,.-")
+    if not name_guess:
+        name_guess = "Assorted Sari-Sari Item"
+
+    category = _infer_category(name_guess)
+    brand = name_guess.split()[0] if name_guess else "Local"
+
+    return {
+        "product_name": name_guess,
+        "brand": brand,
+        "category": category,
+        "net_weight": round(weight, 2),
+        "unit": unit,
+        "price": round(price, 2),
+        "barcode": None,
+        "confidence": 0.88 if price > 0 else 0.6,
+        "extractor": "nlp_voice_parser",
+        "notes": "Parsed from voice/quick-tap input.",
+    }
+
+
+def _infer_category(name: str) -> str:
+    n = name.lower()
+    if any(k in n for k in ("canton", "noodle", "ramen", "bihon", "pancit")):
+        return "Instant Noodles"
+    if any(k in n for k in ("nescafe", "coffee", "kape", "milo", "tea")):
+        return "Coffee & Beverages"
+    if any(k in n for k in ("tuna", "sardines", "corned", "meat loaf", "century")):
+        return "Canned Goods"
+    if any(k in n for k in ("soy", "vinegar", "toyo", "suka", "patis", "datu", "silver swan")):
+        return "Condiments"
+    if any(k in n for k in ("milk", "bear brand", "alaska", "birch")):
+        return "Dairy & Milk"
+    return "Pantry"
