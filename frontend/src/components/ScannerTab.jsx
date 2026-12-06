@@ -19,6 +19,40 @@ const TIERS = [
   { id: "sari_sari", label: "Sari-Sari" },
 ];
 
+async function compressImageFile(file, maxDim = 800, quality = 0.72) {
+  if (!file || !file.type.startsWith("image/")) return file;
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(file);
+            return;
+          }
+          resolve(new File([blob], file.name || "scan.jpg", { type: "image/jpeg" }));
+        },
+        "image/jpeg",
+        quality
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
+
 export default function ScannerTab({ onScanSuccess, onCompareProduct }) {
   const [mode, setMode] = useState("camera");
   const [storeTier, setStoreTier] = useState("sari_sari");
@@ -89,9 +123,11 @@ export default function ScannerTab({ onScanSuccess, onCompareProduct }) {
       setError("Camera feed isn't ready yet (no video signal). Wait a moment or use Phone Camera.");
       return;
     }
+    const maxDim = 800;
+    const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
     const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
     const ctx = canvas.getContext("2d");
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
@@ -116,21 +152,22 @@ export default function ScannerTab({ onScanSuccess, onCompareProduct }) {
       async (blob) => {
         if (!blob) return;
         const file = new File([blob], "shelf-capture.jpg", { type: "image/jpeg" });
-        await submitImageFile(file);
+        await submitImageFile(file, true);
       },
       "image/jpeg",
-      0.85
+      0.72
     );
   };
 
-  const submitImageFile = async (file) => {
+  const submitImageFile = async (file, alreadyCompressed = false) => {
     if (!file) return;
     setLoading(true);
     setError("");
     setResult(null);
     try {
+      const optimized = alreadyCompressed ? file : await compressImageFile(file);
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", optimized);
       fd.append("store_name", storeName || "Local Store");
       fd.append("store_tier", storeTier);
       fd.append("hint_text", hintText);

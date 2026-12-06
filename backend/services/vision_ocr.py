@@ -49,11 +49,12 @@ def _normalize_weight_unit(weight: float, unit: str) -> tuple[float, str]:
 
 
 DEFAULT_FLASH_CANDIDATES = [
-    "gemini-3.8-flash",
     "gemini-flash-latest",
+    "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
     "gemini-2.5-flash",
 ]
+_CACHED_MODEL: str | None = None
 
 
 async def _discover_flash_model(client: httpx.AsyncClient, api_key: str) -> str | None:
@@ -114,8 +115,9 @@ async def extract_product_from_image(
             },
         }
 
+        global _CACHED_MODEL
         candidates: list[str] = []
-        for m in ([env_model] if env_model else []) + DEFAULT_FLASH_CANDIDATES:
+        for m in ([_CACHED_MODEL] if _CACHED_MODEL else []) + ([env_model] if env_model else []) + DEFAULT_FLASH_CANDIDATES:
             if m and m not in candidates:
                 candidates.append(m)
 
@@ -144,6 +146,7 @@ async def extract_product_from_image(
                     raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
                     parsed = json.loads(raw_text)
                     used_model = candidate
+                    _CACHED_MODEL = candidate
                     break
 
                 if parsed is None and last_status == 404:
@@ -159,6 +162,7 @@ async def extract_product_from_image(
                             raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
                             parsed = json.loads(raw_text)
                             used_model = discovered
+                            _CACHED_MODEL = discovered
                         else:
                             last_status = resp.status_code
                             last_detail = resp.text[:160]
