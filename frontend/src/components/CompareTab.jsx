@@ -2,9 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
-  BarChart3,
   Search,
-  Sparkles,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
@@ -22,13 +20,13 @@ import {
 import { api } from "../api";
 
 const TIER_FILTERS = [
-  { id: "all", label: "All Tiers" },
+  { id: "all", label: "All" },
   { id: "supermarket", label: "Supermarket" },
   { id: "convenience_store", label: "Convenience" },
   { id: "sari_sari", label: "Sari-Sari" },
 ];
 
-export default function CompareTab({ refreshKey }) {
+export default function CompareTab({ refreshKey, focusProductId, onClearFocus }) {
   const [query, setQuery] = useState("");
   const [tier, setTier] = useState("all");
   const [products, setProducts] = useState([]);
@@ -40,10 +38,16 @@ export default function CompareTab({ refreshKey }) {
     setLoading(true);
     api
       .getProducts(query, tier)
-      .then(setProducts)
+      .then((list) => {
+        setProducts(list);
+        if (focusProductId) {
+          const hit = list.find((item) => item.id === focusProductId);
+          if (hit) openAnalytics(hit);
+        }
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [query, tier, refreshKey]);
+  }, [query, tier, refreshKey, focusProductId]);
 
   const openAnalytics = async (product) => {
     setSelected(product);
@@ -58,61 +62,57 @@ export default function CompareTab({ refreshKey }) {
 
   if (selected) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-3.5">
         <button
           type="button"
           onClick={() => {
             setSelected(null);
             setAnalytics(null);
+            onClearFocus?.();
           }}
-          className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300"
+          className="flex items-center gap-1.5 text-xs font-bold text-emerald-400 hover:text-emerald-300"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to Price Comparison
+          <ArrowLeft className="h-4 w-4" /> Back to Prices
         </button>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                 {selected.category}
               </span>
-              <h2 className="text-lg font-extrabold text-white">{selected.canonical_name}</h2>
-              <p className="text-xs text-slate-400">
-                Baseline: {selected.baseline_weight}
-                {selected.unit} • Latest: {selected.latest_weight}
+              <h2 className="text-base font-extrabold text-white">{selected.canonical_name}</h2>
+              <p className="text-xs text-slate-400 tabular-nums">
+                Baseline {selected.baseline_weight}
+                {selected.unit} • Latest {selected.latest_weight}
                 {selected.unit}
               </p>
             </div>
             {selected.has_shrinkflation && (
-              <span className="flex items-center gap-1 rounded-full border border-purple-500/40 bg-purple-500/15 px-2.5 py-1 text-[10px] font-bold text-purple-300">
+              <span className="flex items-center gap-1 rounded border border-purple-500/40 bg-purple-500/15 px-2 py-0.5 text-[10px] font-bold text-purple-300">
                 <AlertTriangle className="h-3 w-3" /> Shrinkflation
               </span>
             )}
           </div>
 
           {!analytics ? (
-            <div className="py-10 text-center text-xs text-slate-400">Loading ML trend &amp; forecast...</div>
+            <div className="py-10 text-center text-xs text-slate-400">Loading price history...</div>
           ) : (
-            <div className="mt-4 space-y-4">
-              {/* Plain-language AI/ML Insight */}
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-100">
-                <div className="mb-1 flex items-center gap-1.5 font-bold text-emerald-300">
-                  <Sparkles className="h-3.5 w-3.5" /> AI &amp; ML Consumer Insight
-                </div>
+            <div className="mt-3.5 space-y-3.5">
+              <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs leading-relaxed text-slate-300">
                 {analytics.consumer_insight}
               </div>
 
-              {/* 30-day Linear Regression Forecast Summary */}
               <div className="grid grid-cols-3 gap-2">
-                <div className="rounded-xl bg-slate-950 p-2.5">
-                  <div className="text-[10px] text-slate-400">Current Avg</div>
-                  <div className="text-sm font-bold text-white">
+                <div className="rounded-lg border border-slate-800 bg-slate-950 p-2.5">
+                  <div className="text-[10px] text-slate-500">Current Avg</div>
+                  <div className="text-sm font-extrabold tabular-nums text-white">
                     ₱{analytics.forecast.current_avg_unit_price.toFixed(3)}/{selected.unit}
                   </div>
                 </div>
-                <div className="rounded-xl bg-slate-950 p-2.5">
-                  <div className="text-[10px] text-slate-400">30d ML Forecast</div>
-                  <div className="flex items-center gap-1 text-sm font-bold text-amber-300">
+                <div className="rounded-lg border border-slate-800 bg-slate-950 p-2.5">
+                  <div className="text-[10px] text-slate-500">30d Forecast</div>
+                  <div className="flex items-center gap-1 text-sm font-extrabold tabular-nums text-amber-300">
                     {analytics.forecast.trend_direction === "rising" ? (
                       <TrendingUp className="h-3.5 w-3.5" />
                     ) : (
@@ -121,19 +121,18 @@ export default function CompareTab({ refreshKey }) {
                     ₱{analytics.forecast.predicted_30d_unit_price.toFixed(3)}
                   </div>
                 </div>
-                <div className="rounded-xl bg-slate-950 p-2.5">
-                  <div className="text-[10px] text-slate-400">Projected Shift</div>
-                  <div className="text-sm font-bold text-sky-300">
+                <div className="rounded-lg border border-slate-800 bg-slate-950 p-2.5">
+                  <div className="text-[10px] text-slate-500">Trend Shift</div>
+                  <div className="text-sm font-extrabold tabular-nums text-emerald-400">
                     {analytics.forecast.predicted_change_pct >= 0 ? "+" : ""}
                     {analytics.forecast.predicted_change_pct}%
                   </div>
                 </div>
               </div>
 
-              {/* Unit Price History Line Chart */}
-              <div className="rounded-xl border border-slate-800 bg-slate-950 p-3">
-                <div className="mb-2 text-xs font-semibold text-slate-300">
-                  Verified Unit Price History (₱ / {selected.unit})
+              <div className="rounded-lg border border-slate-800 bg-slate-950 p-3">
+                <div className="mb-2 text-xs font-bold text-slate-300">
+                  Unit Price History (₱ / {selected.unit})
                 </div>
                 <div className="h-44 w-full">
                   <ResponsiveContainer width="100%" height="100%">
@@ -160,11 +159,8 @@ export default function CompareTab({ refreshKey }) {
                 </div>
               </div>
 
-              {/* Retail Tier Comparison Bar Chart */}
-              <div className="rounded-xl border border-slate-800 bg-slate-950 p-3">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-                  <BarChart3 className="h-3.5 w-3.5 text-emerald-400" /> Avg Unit Price by Store Tier
-                </div>
+              <div className="rounded-lg border border-slate-800 bg-slate-950 p-3">
+                <div className="mb-2 text-xs font-bold text-slate-300">Average Unit Price by Store Tier</div>
                 <div className="h-40 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={analytics.tier_breakdown}>
@@ -178,7 +174,7 @@ export default function CompareTab({ refreshKey }) {
                           fontSize: "12px",
                         }}
                       />
-                      <Bar dataKey="avg_unit_price" fill="#38bdf8" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="avg_unit_price" fill="#10b981" radius={[5, 5, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -192,15 +188,14 @@ export default function CompareTab({ refreshKey }) {
 
   return (
     <div className="space-y-3">
-      {/* Search + Tier Filters */}
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-500" />
+        <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search household items (e.g., Pancit Canton, Nescafe)..."
-          className="w-full rounded-xl border border-slate-800 bg-slate-900 py-2.5 pl-9 pr-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+          placeholder="Search item or brand..."
+          className="w-full rounded-xl border border-slate-800 bg-slate-900 py-2 pl-9 pr-3 text-xs text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none"
         />
       </div>
 
@@ -210,7 +205,7 @@ export default function CompareTab({ refreshKey }) {
             key={f.id}
             type="button"
             onClick={() => setTier(f.id)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
               tier === f.id
                 ? "bg-emerald-500 text-slate-950"
                 : "border border-slate-800 bg-slate-900 text-slate-400"
@@ -222,41 +217,43 @@ export default function CompareTab({ refreshKey }) {
       </div>
 
       {loading && products.length === 0 ? (
-        <div className="py-10 text-center text-xs text-slate-400">Loading verified retail prices...</div>
+        <div className="py-10 text-center text-xs text-slate-500">Loading prices...</div>
       ) : products.length === 0 ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center text-xs text-slate-400">
-          No matching items found in this tier yet. Scan one to contribute!
+        <div className="rounded-xl border border-slate-800 bg-slate-900 p-6 text-center text-xs text-slate-500">
+          No matching items in this tier yet.
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           {products.map((p) => (
             <button
               key={p.id}
               type="button"
               onClick={() => openAnalytics(p)}
-              className="w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5 text-left transition hover:border-emerald-500/50"
+              className="w-full rounded-xl border border-slate-800 bg-slate-900 p-3 text-left transition hover:border-emerald-500/50"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       {p.category}
                     </span>
                     {p.has_shrinkflation && (
-                      <span className="rounded-full bg-purple-500/20 px-2 py-0.5 text-[10px] font-bold text-purple-300">
-                        Shrinkflation
+                      <span className="rounded border border-purple-500/40 bg-purple-500/15 px-1.5 py-0.5 text-[9px] font-bold text-purple-300">
+                        SHRINK
                       </span>
                     )}
                   </div>
                   <h3 className="truncate text-sm font-bold text-white">{p.canonical_name}</h3>
-                  <p className="mt-0.5 text-[11px] text-slate-400">
-                    Lowest at <span className="text-slate-200">{p.best_store_name}</span> • {p.log_count} logs
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Best at <span className="text-slate-300">{p.best_store_name}</span> • {p.log_count} logs
                   </p>
                 </div>
 
                 <div className="shrink-0 text-right">
-                  <div className="text-base font-extrabold text-emerald-400">₱{p.lowest_price.toFixed(2)}</div>
-                  <div className="text-[11px] font-medium text-sky-300">
+                  <div className="text-sm font-extrabold tabular-nums text-emerald-400">
+                    ₱{p.lowest_price.toFixed(2)}
+                  </div>
+                  <div className="text-[11px] font-semibold tabular-nums text-slate-400">
                     ₱{p.lowest_unit_price.toFixed(3)}/{p.unit}
                   </div>
                 </div>

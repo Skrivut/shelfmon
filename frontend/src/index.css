@@ -10,4 +10,13 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  .tcg-foil {
+    background-image: linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0) 25%,
+      rgba(16, 185, 129, 0.09) 45%,
+      rgba(168, 85, 247, 0.08) 55%,
+      rgba(255, 255, 255, 0) 75%
+    );
+  }
 }

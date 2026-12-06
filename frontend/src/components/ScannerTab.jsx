@@ -1,40 +1,36 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  ArrowRight,
   Camera,
   CheckCircle2,
-  Cpu,
   MapPin,
   Mic,
   MicOff,
   ShieldAlert,
-  Sparkles,
-  Store,
   Upload,
   Zap,
 } from "lucide-react";
 import { api } from "../api";
-import CreatureSvg from "./CreatureSvg";
+import TcgCard from "./TcgCard";
 
 const TIERS = [
-  { id: "supermarket", label: "Supermarket", hint: "SM / Puregold / Metro" },
-  { id: "convenience_store", label: "Convenience", hint: "7-Eleven / Ministop" },
-  { id: "sari_sari", label: "Sari-Sari", hint: "Neighborhood Store" },
+  { id: "supermarket", label: "Supermarket" },
+  { id: "convenience_store", label: "Convenience" },
+  { id: "sari_sari", label: "Sari-Sari" },
 ];
 
-export default function ScannerTab({ onScanSuccess }) {
-  const [mode, setMode] = useState("camera"); // camera | voice | demo
+export default function ScannerTab({ onScanSuccess, onCompareProduct }) {
+  const [mode, setMode] = useState("camera");
   const [storeTier, setStoreTier] = useState("sari_sari");
   const [storeName, setStoreName] = useState("Aling Nena Sari-Sari");
   const [coords, setCoords] = useState(null);
 
-  // Camera state
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraWarning, setCameraWarning] = useState("");
   const [hintText, setHintText] = useState("");
 
-  // Voice & Quick-Tap state
   const [listening, setListening] = useState(false);
   const [voiceNote, setVoiceNote] = useState("");
   const [productName, setProductName] = useState("");
@@ -42,10 +38,7 @@ export default function ScannerTab({ onScanSuccess }) {
   const [netWeight, setNetWeight] = useState("");
   const [unit, setUnit] = useState("g");
 
-  // Demo presets
   const [presets, setPresets] = useState([]);
-
-  // Submission state
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -66,9 +59,7 @@ export default function ScannerTab({ onScanSuccess }) {
   const startCamera = async () => {
     setCameraWarning("");
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setCameraWarning(
-        "Live viewfinder requires HTTPS on mobile browsers. Use 'Capture / Upload Photo' below to open your phone camera directly!"
-      );
+      setCameraWarning("Live viewfinder needs HTTPS. Use Phone Camera below instead.");
       return;
     }
     try {
@@ -82,9 +73,7 @@ export default function ScannerTab({ onScanSuccess }) {
       }
       setCameraActive(true);
     } catch {
-      setCameraWarning(
-        "Camera permission blocked or requires HTTPS. Use 'Capture / Upload Photo' below—it triggers your phone's native camera!"
-      );
+      setCameraWarning("Camera blocked or requires HTTPS. Use Phone Camera below.");
     }
   };
 
@@ -135,7 +124,7 @@ export default function ScannerTab({ onScanSuccess }) {
   const handleVoiceMic = () => {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      setError("Speech recognition is not supported in this browser. Type into the note box or fields below.");
+      setError("Speech input isn't supported in this browser. Use the fields below.");
       return;
     }
     setError("");
@@ -145,13 +134,12 @@ export default function ScannerTab({ onScanSuccess }) {
     rec.maxAlternatives = 1;
     setListening(true);
     rec.onresult = (e) => {
-      const transcript = e.results[0][0].transcript;
-      setVoiceNote(transcript);
+      setVoiceNote(e.results[0][0].transcript);
       setListening(false);
     };
     rec.onerror = () => {
       setListening(false);
-      setError("Could not capture audio. Try speaking closer or type the price.");
+      setError("Couldn't hear audio clearly. Try again or type below.");
     };
     rec.onend = () => setListening(false);
     rec.start();
@@ -163,7 +151,7 @@ export default function ScannerTab({ onScanSuccess }) {
     setError("");
     setResult(null);
     try {
-      const payload = {
+      const res = await api.scanManual({
         transcript_or_note: voiceNote,
         product_name: productName.trim() || null,
         price: price ? parseFloat(price) : null,
@@ -174,8 +162,7 @@ export default function ScannerTab({ onScanSuccess }) {
         source_mode: voiceNote && !productName ? "voice_input" : "quick_tap",
         latitude: coords?.lat ?? null,
         longitude: coords?.lng ?? null,
-      };
-      const res = await api.scanManual(payload);
+      });
       setResult(res);
       onScanSuccess?.();
     } catch (err) {
@@ -221,29 +208,29 @@ export default function ScannerTab({ onScanSuccess }) {
           lng: Number(pos.coords.longitude.toFixed(5)),
         });
       },
-      () => setError("GPS access denied; manual store name is still active.")
+      () => setError("Location permission denied.")
     );
   };
 
   return (
-    <div className="space-y-4">
-      {/* Retail Channel Selector */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 shadow-lg">
+    <div className="space-y-3.5">
+      {/* Store Stop Selector */}
+      <section className="rounded-xl border border-slate-800 bg-slate-900 p-3">
         <div className="mb-2 flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400">
-            <Store className="h-3.5 w-3.5" /> Retail Tier Benchmark
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Store Channel
           </span>
           <button
             type="button"
             onClick={requestGps}
-            className="flex items-center gap-1 rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:bg-slate-700"
+            className="flex items-center gap-1 rounded-full border border-slate-700 bg-slate-950 px-2 py-0.5 text-[10px] font-medium text-slate-300"
           >
             <MapPin className="h-3 w-3 text-emerald-400" />
-            {coords ? `${coords.lat}, ${coords.lng}` : "Pin GPS"}
+            {coords ? `${coords.lat}, ${coords.lng}` : "GPS Pin"}
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1.5">
           {TIERS.map((t) => (
             <button
               key={t.id}
@@ -254,14 +241,13 @@ export default function ScannerTab({ onScanSuccess }) {
                 if (t.id === "convenience_store") setStoreName("7-Eleven");
                 if (t.id === "sari_sari") setStoreName("Aling Nena Sari-Sari");
               }}
-              className={`rounded-xl border px-2 py-2 text-center transition ${
+              className={`rounded-lg py-1.5 text-xs font-bold transition ${
                 storeTier === t.id
-                  ? "border-emerald-500 bg-emerald-500/15 text-emerald-300"
-                  : "border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700"
+                  ? "bg-emerald-500 text-slate-950"
+                  : "border border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200"
               }`}
             >
-              <div className="text-xs font-bold">{t.label}</div>
-              <div className="truncate text-[10px] opacity-75">{t.hint}</div>
+              {t.label}
             </button>
           ))}
         </div>
@@ -270,17 +256,17 @@ export default function ScannerTab({ onScanSuccess }) {
           type="text"
           value={storeName}
           onChange={(e) => setStoreName(e.target.value)}
-          placeholder="Store name (e.g., Aling Nena Sari-Sari)"
-          className="mt-2.5 w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+          placeholder="Store name"
+          className="mt-2 w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none"
         />
       </section>
 
-      {/* Scanner Mode Tabs */}
-      <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-800 bg-slate-900 p-1">
+      {/* Mode Switch */}
+      <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-900 p-1">
         {[
-          { id: "camera", label: "AI Camera", icon: Camera },
+          { id: "camera", label: "Camera", icon: Camera },
           { id: "voice", label: "Voice / Tap", icon: Mic },
-          { id: "demo", label: "Demo Presets", icon: Zap },
+          { id: "demo", label: "Presets", icon: Zap },
         ].map((tab) => {
           const Icon = tab.icon;
           return (
@@ -291,10 +277,8 @@ export default function ScannerTab({ onScanSuccess }) {
                 setMode(tab.id);
                 if (tab.id !== "camera") stopCamera();
               }}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-                mode === tab.id
-                  ? "bg-emerald-500 text-slate-950 shadow"
-                  : "text-slate-400 hover:text-slate-200"
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
+                mode === tab.id ? "bg-slate-800 text-emerald-400" : "text-slate-500 hover:text-slate-300"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -304,45 +288,55 @@ export default function ScannerTab({ onScanSuccess }) {
         })}
       </div>
 
-      {/* Mode 1: Camera & Vision OCR */}
+      {/* Camera / AR Catch View */}
       {mode === "camera" && (
-        <section className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+        <section className="rounded-xl border border-slate-800 bg-slate-900 p-3.5 space-y-3">
           {cameraActive ? (
             <div className="space-y-2.5">
-              <div className="relative overflow-hidden rounded-xl border border-emerald-500/40 bg-black">
+              <div className="relative overflow-hidden rounded-xl border border-slate-700 bg-black">
                 <video ref={videoRef} autoPlay playsInline muted className="h-56 w-full object-cover" />
-                <div className="pointer-events-none absolute inset-4 rounded-lg border-2 border-dashed border-emerald-400/70" />
+                {/* Pokemon GO-style Corner Reticle */}
+                <div className="pointer-events-none absolute inset-6">
+                  <div className="absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-emerald-400" />
+                  <div className="absolute right-0 top-0 h-5 w-5 border-r-2 border-t-2 border-emerald-400" />
+                  <div className="absolute bottom-0 left-0 h-5 w-5 border-b-2 border-l-2 border-emerald-400" />
+                  <div className="absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-emerald-400" />
+                </div>
               </div>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={captureFromVideo}
                   disabled={loading}
-                  className="flex-1 rounded-xl bg-emerald-500 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                  className="flex-1 rounded-xl bg-emerald-500 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
                 >
-                  {loading ? "Analyzing with AI & ML..." : "Capture & Scan Shelf Tag"}
+                  {loading ? "Scanning..." : "Capture Tag"}
                 </button>
                 <button
                   type="button"
                   onClick={stopCamera}
-                  className="rounded-xl border border-slate-700 px-3 py-3 text-xs font-semibold text-slate-300"
+                  className="rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-semibold text-slate-300"
                 >
-                  Stop
+                  Cancel
                 </button>
               </div>
             </div>
           ) : (
             <div className="space-y-2.5">
-              <div className="rounded-xl border border-dashed border-slate-700 bg-slate-950/70 p-4 text-center">
-                <Camera className="mx-auto mb-2 h-8 w-8 text-emerald-400" />
-                <p className="text-xs text-slate-300">
-                  Snap product packaging + shelf tag. Gemini Vision extracts product, weight, and price—then{" "}
-                  <span className="font-semibold text-emerald-400">scikit-learn</span> checks shrinkflation &amp; outliers.
+              {/* Target Frame */}
+              <div className="relative flex flex-col items-center justify-center rounded-xl border border-slate-800 bg-slate-950 py-6 px-4 text-center">
+                <div className="absolute left-3 top-3 h-3.5 w-3.5 border-l-2 border-t-2 border-emerald-500/70" />
+                <div className="absolute right-3 top-3 h-3.5 w-3.5 border-r-2 border-t-2 border-emerald-500/70" />
+                <div className="absolute bottom-3 left-3 h-3.5 w-3.5 border-b-2 border-l-2 border-emerald-500/70" />
+                <div className="absolute bottom-3 right-3 h-3.5 w-3.5 border-b-2 border-r-2 border-emerald-500/70" />
+                <Camera className="mb-1.5 h-7 w-7 text-emerald-400" />
+                <p className="text-xs font-medium text-slate-300">
+                  Frame the product barcode/pack and shelf price tag
                 </p>
               </div>
 
               {cameraWarning && (
-                <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-300">
+                <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 text-[11px] text-amber-300">
                   {cameraWarning}
                 </p>
               )}
@@ -351,14 +345,14 @@ export default function ScannerTab({ onScanSuccess }) {
                 type="text"
                 value={hintText}
                 onChange={(e) => setHintText(e.target.value)}
-                placeholder="Optional offline hint (e.g., 'Lucky Me 60g 17 pesos')"
-                className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                placeholder="Optional price note if tag isn't visible (e.g. 10 pesos)"
+                className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none"
               />
 
               <div className="grid grid-cols-2 gap-2">
-                <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-3 text-xs font-bold text-slate-950 hover:bg-emerald-400">
+                <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400">
                   <Upload className="h-4 w-4" />
-                  <span>{loading ? "Scanning..." : "Phone Camera / Photo"}</span>
+                  <span>{loading ? "Scanning..." : "Phone Camera"}</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -372,10 +366,10 @@ export default function ScannerTab({ onScanSuccess }) {
                 <button
                   type="button"
                   onClick={startCamera}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-3 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800"
                 >
                   <Camera className="h-4 w-4 text-emerald-400" />
-                  Live Viewfinder
+                  Live View
                 </button>
               </div>
             </div>
@@ -383,104 +377,96 @@ export default function ScannerTab({ onScanSuccess }) {
         </section>
       )}
 
-      {/* Mode 2: Voice / Quick-Tap Sari-Sari Keypad */}
+      {/* Voice / Quick-Tap */}
       {mode === "voice" && (
-        <form onSubmit={handleQuickSubmit} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+        <form onSubmit={handleQuickSubmit} className="space-y-2.5 rounded-xl border border-slate-800 bg-slate-900 p-3.5">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleVoiceMic}
-              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
                 listening
                   ? "animate-pulse bg-rose-500 text-white"
-                  : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40"
+                  : "border border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
               }`}
             >
-              {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-              {listening ? "Listening..." : "Speak Price"}
+              {listening ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+              {listening ? "Listening" : "Voice"}
             </button>
             <input
               type="text"
               value={voiceNote}
               onChange={(e) => setVoiceNote(e.target.value)}
               placeholder='e.g. "Lucky Me Pancit Canton 60g 17 pesos"'
-              className="flex-1 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="flex-1 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
-          <div className="border-t border-slate-800 pt-2.5">
-            <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Or Quick-Tap Structured Fields
-            </div>
-            <div className="space-y-2">
+          <div className="grid grid-cols-1 gap-2 border-t border-slate-800 pt-2.5">
+            <input
+              type="text"
+              value={productName}
+              onChange={(e) => setProductName(e.target.value)}
+              placeholder="Or type product name"
+              className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none"
+            />
+            <div className="grid grid-cols-3 gap-2">
               <input
-                type="text"
-                value={productName}
-                onChange={(e) => setProductName(e.target.value)}
-                placeholder="Product Name (e.g., Nescafe Creamy White)"
-                className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
+                type="number"
+                step="0.01"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="Price (₱)"
+                className="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none"
               />
-              <div className="grid grid-cols-3 gap-2">
-                <input
-                  type="number"
-                  step="0.01"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  placeholder="Price (₱)"
-                  className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
-                />
-                <input
-                  type="number"
-                  step="0.1"
-                  value={netWeight}
-                  onChange={(e) => setNetWeight(e.target.value)}
-                  placeholder="Net Weight"
-                  className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
-                />
-                <select
-                  value={unit}
-                  onChange={(e) => setUnit(e.target.value)}
-                  className="rounded-xl border border-slate-800 bg-slate-950 px-2 py-2 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
-                >
-                  <option value="g">grams (g)</option>
-                  <option value="ml">milliliters (mL)</option>
-                </select>
-              </div>
+              <input
+                type="number"
+                step="0.1"
+                value={netWeight}
+                onChange={(e) => setNetWeight(e.target.value)}
+                placeholder="Weight"
+                className="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none"
+              />
+              <select
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
+                className="rounded-lg border border-slate-800 bg-slate-950 px-2 py-2 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
+              >
+                <option value="g">g</option>
+                <option value="ml">mL</option>
+              </select>
             </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-emerald-500 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+            className="w-full rounded-xl bg-emerald-500 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
           >
-            {loading ? "Running ML Verification..." : "Verify Price & Spawn ShelfMon"}
+            {loading ? "Checking..." : "Log Price & Encounter"}
           </button>
         </form>
       )}
 
-      {/* Mode 3: Classroom Demo Presets */}
+      {/* Demo Presets */}
       {mode === "demo" && (
-        <section className="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-          <p className="text-xs text-slate-400">
-            One-tap test cases designed for live class demos—triggers TF-IDF matching, Shrinkflation Mutants, and Isolation Forest spam protection:
-          </p>
+        <section className="space-y-2 rounded-xl border border-slate-800 bg-slate-900 p-3">
           {presets.map((p) => (
             <button
               key={p.id}
               type="button"
               disabled={loading}
               onClick={() => runDemoPreset(p)}
-              className="w-full rounded-xl border border-slate-800 bg-slate-950/90 p-3 text-left transition hover:border-emerald-500/60"
+              className="w-full rounded-lg border border-slate-800 bg-slate-950 p-2.5 text-left transition hover:border-emerald-500/50"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-emerald-300">{p.label}</span>
-                <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-100">{p.label}</span>
+                <span className="shrink-0 rounded bg-slate-900 px-2 py-0.5 text-[10px] font-bold tabular-nums text-emerald-400">
                   ₱{p.price.toFixed(2)} / {p.net_weight}
                   {p.unit}
                 </span>
               </div>
-              <p className="mt-1 text-[11px] text-slate-400">{p.description}</p>
+              <p className="mt-1 text-[11px] text-slate-500">{p.description}</p>
             </button>
           ))}
         </section>
@@ -492,85 +478,61 @@ export default function ScannerTab({ onScanSuccess }) {
         </div>
       )}
 
-      {/* Live ML & Creature Verification Result */}
+      {/* Pokemon GO-style Appraisal + Spawned TCG Card */}
       {result && (
-        <section
-          className={`space-y-3 rounded-2xl border p-4 shadow-xl ${
-            result.status === "rejected_spam"
-              ? "border-rose-500/50 bg-rose-950/30"
-              : result.ml_analysis.shrinkflation.is_shrinkflation
-                ? "border-purple-500/50 bg-purple-950/20"
-                : "border-emerald-500/40 bg-slate-900"
-          }`}
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
+        <section className="space-y-3">
+          <div
+            className={`rounded-xl border p-3 ${
+              result.status === "rejected_spam"
+                ? "border-rose-500/50 bg-rose-950/25"
+                : result.ml_analysis.shrinkflation.is_shrinkflation
+                  ? "border-purple-500/50 bg-purple-950/20"
+                  : "border-emerald-500/40 bg-slate-900"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider">
                 {result.status === "rejected_spam" ? (
                   <span className="flex items-center gap-1 text-rose-400">
-                    <ShieldAlert className="h-4 w-4" /> Spam Outlier Rejected
+                    <ShieldAlert className="h-4 w-4" /> Entry Blocked
                   </span>
                 ) : (
                   <span className="flex items-center gap-1 text-emerald-400">
-                    <CheckCircle2 className="h-4 w-4" /> Verified Retail Scan
+                    <CheckCircle2 className="h-4 w-4" /> Appraisal Complete
                   </span>
                 )}
               </div>
-              <h3 className="mt-1 text-base font-bold text-white">{result.sku_match.canonical_name}</h3>
-              <p className="text-xs text-slate-400">
-                Matched via <span className="text-emerald-300">{result.sku_match.matched_by}</span> (score{" "}
-                {(result.sku_match.similarity * 100).toFixed(0)}%) • ₱{result.extracted.price.toFixed(2)} for{" "}
-                {result.extracted.net_weight}
-                {result.extracted.unit} (₱{result.ml_analysis.unit_price.toFixed(3)}/{result.ml_analysis.unit})
-              </p>
+              <span className="text-[10px] font-semibold tabular-nums text-slate-400">
+                Match {(result.sku_match.similarity * 100).toFixed(0)}% • Z={result.ml_analysis.anomaly.z_score}
+              </span>
             </div>
+
+            <div className="mt-1.5 flex items-baseline justify-between gap-2">
+              <h3 className="text-sm font-bold text-white">{result.sku_match.canonical_name}</h3>
+              <span className="shrink-0 text-xs font-extrabold tabular-nums text-emerald-400">
+                ₱{result.extracted.price.toFixed(2)} ({result.extracted.net_weight}
+                {result.extracted.unit})
+              </span>
+            </div>
+
+            <p className="mt-1 text-[11px] text-slate-400">
+              {result.ml_analysis.shrinkflation.is_shrinkflation
+                ? result.ml_analysis.shrinkflation.summary
+                : result.ml_analysis.anomaly.reason}
+            </p>
+
+            {result.status !== "rejected_spam" && onCompareProduct && (
+              <button
+                type="button"
+                onClick={() => onCompareProduct(result.sku_match.product_id)}
+                className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 py-2 text-xs font-bold text-emerald-400 hover:border-emerald-500/60"
+              >
+                Compare Store Prices <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
 
-          {/* ML Breakdown Pills */}
-          <div className="space-y-1.5 rounded-xl bg-slate-950/80 p-3 text-xs">
-            <div className="flex items-center gap-1.5 font-semibold text-slate-200">
-              <Cpu className="h-3.5 w-3.5 text-emerald-400" /> ML Verification Pipeline
-            </div>
-            <p className="text-slate-300">
-              <span className="font-semibold text-sky-300">Anomaly Check:</span> {result.ml_analysis.anomaly.reason}
-            </p>
-            <p
-              className={
-                result.ml_analysis.shrinkflation.is_shrinkflation ? "text-purple-300" : "text-slate-300"
-              }
-            >
-              <span className="font-semibold">Shrinkflation:</span> {result.ml_analysis.shrinkflation.summary}
-            </p>
-          </div>
-
-          {/* Spawned ShelfMon Creature */}
-          {result.creature && (
-            <div className="flex items-center gap-3 rounded-xl border border-slate-700/80 bg-slate-950 p-3">
-              <CreatureSvg dna={result.creature.svg_dna_obj} size={84} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                  <span className="text-sm font-extrabold text-white">{result.creature.name}</span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      result.creature.is_mutant
-                        ? "bg-purple-500/20 text-purple-300 border border-purple-500/40"
-                        : "bg-emerald-500/20 text-emerald-300"
-                    }`}
-                  >
-                    {result.creature.rarity}
-                  </span>
-                </div>
-                <p className="mt-1 text-[11px] leading-snug text-slate-300">{result.creature.lore}</p>
-                <div className="mt-2 flex gap-2 text-[10px] font-semibold text-slate-400">
-                  <span>HP {result.creature.hp}</span>
-                  <span>ATK {result.creature.attack}</span>
-                  <span>DEF {result.creature.defense}</span>
-                  <span>SPD {result.creature.speed}</span>
-                </div>
-              </div>
-            </div>
-          )}
+          {result.creature && <TcgCard creature={result.creature} compact />}
         </section>
       )}
     </div>
