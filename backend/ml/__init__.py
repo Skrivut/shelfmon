@@ -1,1 +1,1 @@
-"""Machine learning modules for ShelfMon (SKU matching, anomaly detection, shrinkflation & forecasting)."""
+"""Odd price detection, product data and the price estimator experiment."""
