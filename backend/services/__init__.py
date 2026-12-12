@@ -1,1 +1,1 @@
-"""Service layer for Gemini Vision OCR, voice parsing, and procedural ShelfMon generation."""
+"""Catalog, price checks, tag reading, scans, reviews and accounts."""

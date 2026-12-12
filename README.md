@@ -1,72 +1,86 @@
-# ShelfMon: Gamified AI & ML Retail Price & Shrinkflation Tracker
+# ShelfMon (Shelf Monitor)
 
-**Course:** Applications Development and Emerging Technologies (BSIT III-B)  
-**Proponents:** Clint Mark S. Aquino & Dale Villas  
+ShelfMon helps shoppers know if a grocery price is fair before they pay. Scan a price tag, and it compares the price with the DTI suggested retail price (SRP) for the same pack size. It also shows when a pack got smaller.
 
----
+**Course:** Applications Development and Emerging Technologies (BSIT III-B)
+**Proponents:** Clint Mark S. Aquino & Dale Villas
 
-## 1. System Architecture & Machine Learning Pipeline
+## Who uses it
 
-ShelfMon combines **Multimodal Vision AI** with **3 local `scikit-learn` Machine Learning models** so your team can demonstrate real, explainable ML algorithms—not just an external API call:
+| User | What they can do |
+|---|---|
+| Guest | Scan and check prices without an account |
+| Customer | Also see their own scans and whether each was approved |
+| Store owner | Say if shelf prices scanned at their own store are right or wrong |
+| Admin | Approve or reject any price, undo a decision and manage users |
 
-1. **Product SKU Matcher (`backend/ml/sku_matcher.py`)**
-   - **Algorithm:** `TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4))` + `cosine_similarity`
-   - **Why it matters:** OCR and voice transcripts often produce abbreviations or typos (e.g., `"LM Pancit Canton Chili 60g"` or `"Neskafe Creamy Wite"`). Character n-gram TF-IDF matches noisy text to canonical SKUs so historical price & weight tracking stays accurate.
-2. **Outlier & Spam Filter (`backend/ml/anomaly_detector.py`)**
-   - **Algorithm:** `IsolationForest(contamination=0.12)` + **Z-Score** + **IQR (Interquartile Range)**
-   - **Why it matters:** Crowdsourced apps fail when trolls submit fake entries (e.g., ₱999 instant noodles). Submissions with `|Z| >= 3.5` or extreme median deviation are rejected before corrupting public averages, while moderate price spikes (`|Z| >= 2.0` / Isolation Forest `-1`) are flagged as anomalies.
-3. **Shrinkflation Detector & Price Forecaster (`backend/ml/shrinkflation_forecaster.py`)**
-   - **Algorithm:** Weight-drop ratio check (`>= 3%` drop vs SKU baseline) + `LinearRegression` (Ordinary Least Squares)
-   - **Why it matters:** Computes unit price (`₱/g` or `₱/mL`), catches hidden shrinkflation (e.g., 80g → 60g), and fits Linear Regression over timestamped logs to project the **30-day unit-price trend** and R² score.
-4. **Multimodal Vision & Voice Parser (`backend/services/vision_ocr.py`)**
-   - Uses **Google Gemini 2.5 Flash** (`responseMimeType: application/json` + `responseSchema`) when `GEMINI_API_KEY` is set in `backend/.env`, with a zero-crash offline/demo fallback if running without a key.
-5. **Procedural ShelfDex Engine (`backend/services/creature_generator.py`)**
-   - Synthesizes deterministic Skannerz-inspired SVG creatures based on product category, store tier, and shrinkflation/anomaly state (spawning rare **Shrinkflation Mutant** variants when net weight drops).
+A scanned price is only shown to other shoppers after it's approved. A store owner can't reject a price, only dispute it, so a store can't hide a true high price. Prices that look like mistakes always need an admin.
 
----
+## How it works
 
-## 2. Running in Visual Studio Code
+| Question | Method | File |
+|---|---|---|
+| What does the tag say? | OCR with Tesseract, in the browser. The photo never leaves the device. | `frontend/src/lib/ocr.js`, `backend/services/tag_reader.py` |
+| Which product is it? | TF-IDF (groups of letters) and cosine similarity | `backend/services/catalog.py` |
+| Is the price fair? | Rule: at or below the DTI price for the same size | `backend/services/price_check.py` |
+| Did the pack shrink? | Rule: 3% to 30% smaller than before | `backend/services/catalog.py` |
+| Is the price odd? | Isolation Forest, Z-score and IQR | `backend/ml/anomaly_detector.py` |
 
-1. Open the `shelfmon` folder in **Visual Studio Code** (`File -> Open Folder...`).
-2. Install backend dependencies (one time):
-   ```powershell
-   cd backend
-   python -m pip install -r requirements.txt
-   ```
-3. Install frontend dependencies (one time):
-   ```powershell
-   cd frontend
-   npm.cmd install
-   ```
-4. Run both servers from VS Code:
-   - Press **`Ctrl+Shift+P`** → **`Tasks: Run Task`** → **`Start Full ShelfMon Stack`**
-   - Or run in two VS Code terminals:
-     - Terminal 1 (`backend/`): `python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload`
-     - Terminal 2 (`frontend/`): `npm.cmd run dev`
-5. Open `http://localhost:5173` on your laptop, or open the **Network URL** shown by Vite (e.g. `http://192.168.x.x:5173`) on your phones!
+No generative AI is used.
 
----
+We also trained a model (Random Forest and Ridge) to estimate a product's price. On products it hadn't seen, its typical error was 15.9%, while a simple category average got 12.7%. The app doesn't use it. The results are on the `/model` page.
 
-## 3. Presenting on Phones in Front of the Class
+## Data
 
-- **HTTPS Note for Camera:** Mobile browsers allow live `getUserMedia` video streams only over `https://` (when deployed on **Vercel** + **Render**). On local Wi-Fi `http://`, tap **"Phone Camera / Photo"** (which triggers your phone's native camera app cleanly) or use **"Demo Presets"** / **"Voice / Tap"**!
-- **Recommended 10–15 Minute Demo Flow:**
-  1. **Compare Tab:** Search *Lucky Me! Pancit Canton* and tap it to show the 80g → 60g shrinkflation chart and 30-day Linear Regression forecast.
-  2. **Scan Tab → Demo Presets (or Live Camera):**
-     - Run the *60g Shrinkflation* scan → show TF-IDF matching `"LM Pancit Canton"` and spawning a **Shrinkflation Mutant** in ShelfDex.
-     - Run the *Spam Guard (₱999)* scan → show **Isolation Forest + Z-Score** rejecting the troll entry!
-  3. **ShelfDex Tab:** Show the collected procedural SVG creature cards and Mutant filter.
-  4. **ML Lab Tab:** Show the professor live `scikit-learn` pipeline metrics, R² slopes, and anomaly audit logs.
+- `backend/data/dti_srp_history.csv`: suggested prices from five DTI bulletins, 2022 to 2026. The PDFs are in `backend/data/dti_bulletins/`.
+- `backend/data/sm_markets_prices.csv`: prices copied by hand from SM Markets online, SM City Cebu.
 
----
+Products without a DTI price are marked "No DTI price" and are never called fair or overpriced.
 
-## 4. Cloud Deployment (Vercel + Render)
+## Run it
 
-1. **Backend on Render:**
-   - Push this repo to GitHub (`.gitignore` excludes `.env` and `shelfmon.db`).
-   - Create a Web Service on Render using `render.yaml` (`rootDir: backend`).
-   - Add `GEMINI_API_KEY` in Render Environment Variables.
-2. **Frontend on Vercel:**
-   - Import the repo in Vercel with `Root Directory = frontend`.
-   - Set `VITE_API_URL=https://your-render-service.onrender.com`.
-   - Deploy! Vercel gives you instant **HTTPS** for live phone camera scanning.
+You need Python 3.12 and Node.js. Install once:
+
+```powershell
+cd backend
+python -m pip install -r requirements.txt
+cd ../frontend
+npm.cmd install
+```
+
+Then start both parts. In VS Code, press `Ctrl+Shift+P`, choose **Tasks: Run Task**, then **Start Full ShelfMon Stack**. Or use two terminals:
+
+```powershell
+cd backend
+python -m uvicorn main:app --port 8000 --reload
+```
+
+```powershell
+cd frontend
+npm.cmd run dev
+```
+
+Open http://localhost:5173.
+
+### Make the first admin
+
+```powershell
+cd backend
+python create_admin.py
+```
+
+This also resets the password of an existing account and makes it an admin. Store owners sign up as customers, then an admin changes their role on the Users page.
+
+### Run the tests
+
+```powershell
+cd backend
+python -m unittest test_accounts test_scans test_catalog test_price_check
+```
+
+## Put it online
+
+- **Backend (Render):** uses `render.yaml`. Accounts and scans are saved in a SQLite file, which Render erases on every restart unless you add a permanent disk and point `SHELFMON_DB` to it.
+- **Frontend (Vercel):** set the root directory to `frontend` and `VITE_API_URL` to the backend's address. The live camera only works on `https://` or `localhost`.
+
+ShelfMon is a student project and isn't affiliated with DTI or SM Markets.

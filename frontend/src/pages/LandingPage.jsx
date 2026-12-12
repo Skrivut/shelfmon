@@ -159,7 +159,7 @@ export default function LandingPage() {
             </a>
             .
           </p>
-          <p>ShelfMon is a student project. It isn't affiliated with DTI or SM Markets.</p>
+          <p>ShelfMon is short for Shelf Monitor. It's a student project and isn't affiliated with DTI or SM Markets.</p>
         </div>
       </footer>
     </div>

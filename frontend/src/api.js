@@ -51,11 +51,6 @@ const postJson = (path, body) =>
   request(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 export const api = {
-  getHealth: () => request("/api/health"),
-  getDemoPresets: () => request("/api/demo/presets"),
-  getProducts: (q = "", tier = "all") =>
-    request(`/api/products?q=${encodeURIComponent(q)}&tier=${encodeURIComponent(tier)}`),
-  getProductAnalytics: (productId) => request(`/api/products/${productId}/analytics`),
   getCatalog: () => request("/api/catalog"),
   suggestProducts: (q) => request(`/api/catalog/suggest?q=${encodeURIComponent(q)}`),
   readTag: (lines) => postJson("/api/scans/read", { lines }),
@@ -71,18 +66,5 @@ export const api = {
   reviewScan: (id, decision, reason) => postJson(`/api/review/scans/${id}`, { decision, reason }),
   getUsers: () => request("/api/admin/users"),
   changeUser: (id, change) => postJson(`/api/admin/users/${id}`, change),
-  getShelfDex: () => request("/api/shelfdex"),
   getTrainingReport: () => request("/api/ml/training-report"),
-  getMlMetrics: () => request("/api/ml/metrics"),
-  scanManual: (payload) =>
-    request("/api/scan/manual", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    }),
-  scanImage: (formData) =>
-    request("/api/scan/image", {
-      method: "POST",
-      body: formData,
-    }),
 };
