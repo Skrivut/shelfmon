@@ -13,4 +13,5 @@ backend/shelfmon.db
 # Node / Frontend
 frontend/node_modules/
 frontend/dist/
+frontend/public/ocr/
 .DS_Store

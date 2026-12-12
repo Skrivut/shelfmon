@@ -50,8 +50,10 @@ def _normalize_weight_unit(weight: float, unit: str) -> tuple[float, str]:
 
 DEFAULT_FLASH_CANDIDATES = [
     "gemini-flash-latest",
-    "gemini-3.8-flash",
+    "gemini-flash-lite-latest",
     "gemini-3.5-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-3.8-flash",
     "gemini-2.5-flash",
 ]
 _CACHED_MODEL: str | None = None
@@ -135,8 +137,9 @@ async def extract_product_from_image(
                         headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
                         json=payload,
                     )
-                    if resp.status_code == 404:
-                        last_status = 404
+                    if resp.status_code in (404, 429, 500, 502, 503, 504):
+                        last_status = resp.status_code
+                        last_detail = resp.text[:160]
                         continue
                     if resp.status_code >= 400:
                         last_status = resp.status_code
@@ -172,6 +175,16 @@ async def extract_product_from_image(
             raise ValueError(f"Vision OCR failed ({type(exc).__name__}). Try retaking a clear photo.") from exc
 
         if parsed is None:
+            if last_status in (429, 500, 502, 503, 504) and hint_text.strip():
+                hint_parsed = parse_spoken_or_text_entry(hint_text)
+                if hint_parsed["price"] > 0:
+                    hint_parsed["extractor"] = "hint_failover"
+                    hint_parsed["notes"] = f"Gemini busy ({last_status}); processed using your text note."
+                    return hint_parsed
+            if last_status in (429, 503):
+                raise ValueError(
+                    f"Gemini servers are temporarily busy ({last_status}). Retry in a moment, add a note like 'rexona sachet 10', or use Voice / Tap."
+                )
             raise ValueError(
                 f"Gemini Vision API error ({last_status or 'unknown'}). "
                 f"{last_detail or 'Check your GEMINI_API_KEY or model quota.'}"

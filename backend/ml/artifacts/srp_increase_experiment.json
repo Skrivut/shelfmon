@@ -1,0 +1,42 @@
+{
+  "candidates": [
+    {
+      "name": "Random Forest",
+      "balanced_accuracy": 0.4174
+    },
+    {
+      "name": "Logistic Regression",
+      "balanced_accuracy": 0.4578
+    }
+  ],
+  "selected": "Logistic Regression",
+  "test_list": "2026-05",
+  "examples": 163,
+  "increases": 38,
+  "model": {
+    "accuracy": 0.5644,
+    "balanced_accuracy": 0.3955,
+    "precision": 0.0769,
+    "recall": 0.0789,
+    "f1": 0.0779,
+    "confusion": {
+      "tn": 89,
+      "fp": 36,
+      "fn": 35,
+      "tp": 3
+    }
+  },
+  "always_no": {
+    "accuracy": 0.7669,
+    "balanced_accuracy": 0.5,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "confusion": {
+      "tn": 125,
+      "fp": 0,
+      "fn": 38,
+      "tp": 0
+    }
+  }
+}

@@ -1,9 +1,17 @@
-import React from "react";
+import React, { useId } from "react";
 
 /**
  * Procedural Skannerz-inspired SVG creature renderer driven by backend DNA parameters.
  */
-export default function CreatureSvg({ dna, size = 96 }) {
+const MOUTHS = {
+  happy: "M48,72 Q60,80 72,72",
+  angry: "M48,78 Q60,68 72,78",
+  sad: "M50,77 Q60,71 70,77",
+  neutral: "M50,74 L70,74",
+};
+
+export default function CreatureSvg({ dna, size = 96, mood = "happy" }) {
+  const auraId = `aura-${useId().replace(/:/g, "")}`;
   const safe = dna || {
     bodyShape: "orb",
     eyeStyle: "cute",
@@ -134,13 +142,13 @@ export default function CreatureSvg({ dna, size = 96 }) {
       aria-label="ShelfMon procedural creature"
     >
       <defs>
-        <radialGradient id={`aura-${safe.primaryColor.replace("#", "")}`} cx="50%" cy="50%" r="50%">
+        <radialGradient id={auraId} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor={safe.auraColor} stopOpacity="0.45" />
           <stop offset="100%" stopColor={safe.auraColor} stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      <circle cx="60" cy="60" r="54" fill={`url(#aura-${safe.primaryColor.replace("#", "")})`} />
+      <circle cx="60" cy="60" r="54" fill={`url(#${auraId})`} />
 
       {safe.mutantGlitch && (
         <g opacity="0.55">
@@ -154,8 +162,15 @@ export default function CreatureSvg({ dna, size = 96 }) {
       {renderBody()}
       {renderEyes()}
 
+      {mood === "angry" && (
+        <path d="M37,42 L53,48 M83,42 L67,48" stroke="#0f172a" strokeWidth="4" strokeLinecap="round" />
+      )}
+      {mood === "sad" && (
+        <path d="M38,46 L52,41 M82,46 L68,41" stroke="#0f172a" strokeWidth="3" strokeLinecap="round" />
+      )}
+
       <path
-        d="M48,72 Q60,80 72,72"
+        d={MOUTHS[mood]}
         fill="none"
         stroke="#0f172a"
         strokeWidth="3"

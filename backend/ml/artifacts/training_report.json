@@ -1,0 +1,536 @@
+{
+  "status": "done",
+  "total_steps": 8,
+  "started_at": "2026-12-12T04:10:57.090689+00:00",
+  "steps": [
+    {
+      "title": "Load the prices",
+      "detail": "781 from 5 DTI lists and 49 from SM Markets"
+    },
+    {
+      "title": "Split 80/20 by brand",
+      "detail": "Training on 667 prices; 48 products from unseen brands are locked away"
+    },
+    {
+      "title": "Practice round: Category average",
+      "detail": "Typically off by 17.4%"
+    },
+    {
+      "title": "Practice round: Ridge Regression",
+      "detail": "Typically off by 19.4%"
+    },
+    {
+      "title": "Practice round: Random Forest",
+      "detail": "Typically off by 18.9%"
+    },
+    {
+      "title": "Practice round: Average + Random Forest",
+      "detail": "Typically off by 13.3%"
+    },
+    {
+      "title": "Final test",
+      "detail": "Average + Random Forest is typically off by 15.9% on unseen brands (category average: 12.7%)"
+    },
+    {
+      "title": "Save the model",
+      "detail": "Trained again on all 830 prices and saved as price_estimator.joblib"
+    }
+  ],
+  "tree_curve": [
+    {
+      "trees": 10,
+      "typical_error_pct": 13.5
+    },
+    {
+      "trees": 20,
+      "typical_error_pct": 13.2
+    },
+    {
+      "trees": 30,
+      "typical_error_pct": 14.2
+    },
+    {
+      "trees": 40,
+      "typical_error_pct": 14.3
+    },
+    {
+      "trees": 50,
+      "typical_error_pct": 13.6
+    },
+    {
+      "trees": 60,
+      "typical_error_pct": 13.9
+    },
+    {
+      "trees": 70,
+      "typical_error_pct": 13.6
+    },
+    {
+      "trees": 80,
+      "typical_error_pct": 13.6
+    },
+    {
+      "trees": 90,
+      "typical_error_pct": 13.4
+    },
+    {
+      "trees": 100,
+      "typical_error_pct": 13.2
+    },
+    {
+      "trees": 110,
+      "typical_error_pct": 13.5
+    },
+    {
+      "trees": 120,
+      "typical_error_pct": 13.3
+    }
+  ],
+  "dataset": {
+    "lists": [
+      "2022-08",
+      "2023-02",
+      "2024-01",
+      "2026-02",
+      "2026-05"
+    ],
+    "prices": 830,
+    "training_prices": 667,
+    "training_products": 195,
+    "test_products": 48
+  },
+  "candidates": [
+    {
+      "name": "Category average",
+      "typical_error_pct": 17.4,
+      "within_20_pct": 55.9,
+      "mae_pesos": 7.47,
+      "r2": 0.873
+    },
+    {
+      "name": "Ridge Regression",
+      "typical_error_pct": 19.4,
+      "within_20_pct": 53.3,
+      "mae_pesos": 9.75,
+      "r2": 0.549
+    },
+    {
+      "name": "Random Forest",
+      "typical_error_pct": 18.9,
+      "within_20_pct": 53.3,
+      "mae_pesos": 11.02,
+      "r2": 0.294
+    },
+    {
+      "name": "Average + Random Forest",
+      "typical_error_pct": 13.3,
+      "within_20_pct": 64.1,
+      "mae_pesos": 6.38,
+      "r2": 0.886
+    }
+  ],
+  "selected": "Average + Random Forest",
+  "tree_curve_model": "Average + Random Forest",
+  "test": {
+    "beats_baseline": false,
+    "model": {
+      "typical_error_pct": 15.9,
+      "within_20_pct": 56.2,
+      "mae_pesos": 13.05,
+      "r2": 0.642
+    },
+    "baseline": {
+      "typical_error_pct": 12.7,
+      "within_20_pct": 60.4,
+      "mae_pesos": 13.88,
+      "r2": 0.513
+    },
+    "products": [
+      {
+        "product_id": "DTI182",
+        "product_name": "Refresh",
+        "size": "350mL",
+        "category": "Mineral water",
+        "srp": 6.6,
+        "estimate": 8.72
+      },
+      {
+        "product_id": "DTI126",
+        "product_name": "Ho-Mi (Instant Mami Chicken & Garlic, Instant Mami Beef Brisket)",
+        "size": "55g",
+        "category": "Instant noodles",
+        "srp": 9.0,
+        "estimate": 8.01
+      },
+      {
+        "product_id": "DTI183",
+        "product_name": "Refresh",
+        "size": "500mL",
+        "category": "Mineral water",
+        "srp": 9.15,
+        "estimate": 10.59
+      },
+      {
+        "product_id": "DTI201",
+        "product_name": "Natures Spring",
+        "size": "500mL",
+        "category": "Purified water",
+        "srp": 10.5,
+        "estimate": 9.41
+      },
+      {
+        "product_id": "DTI111",
+        "product_name": "Wilkins",
+        "size": "330mL",
+        "category": "Distilled water",
+        "srp": 12.0,
+        "estimate": 6.0
+      },
+      {
+        "product_id": "DTI103",
+        "product_name": "Absolute",
+        "size": "350mL",
+        "category": "Distilled water",
+        "srp": 12.0,
+        "estimate": 6.46
+      },
+      {
+        "product_id": "DTI061",
+        "product_name": "Hakone Regular Lid",
+        "size": "155g",
+        "category": "Canned sardines",
+        "srp": 13.4,
+        "estimate": 18.13
+      },
+      {
+        "product_id": "DTI200",
+        "product_name": "Natures Spring",
+        "size": "1L",
+        "category": "Purified water",
+        "srp": 16.5,
+        "estimate": 18.46
+      },
+      {
+        "product_id": "DTI104",
+        "product_name": "Absolute",
+        "size": "500mL",
+        "category": "Distilled water",
+        "srp": 16.75,
+        "estimate": 8.29
+      },
+      {
+        "product_id": "DTI112",
+        "product_name": "Wilkins",
+        "size": "500mL",
+        "category": "Distilled water",
+        "srp": 17.0,
+        "estimate": 8.35
+      },
+      {
+        "product_id": "DTI058",
+        "product_name": "King Cup Regular Lid",
+        "size": "155g",
+        "category": "Canned sardines",
+        "srp": 18.0,
+        "estimate": 23.63
+      },
+      {
+        "product_id": "DTI077",
+        "product_name": "Blend 45",
+        "size": "25g",
+        "category": "Coffee refill",
+        "srp": 18.5,
+        "estimate": 17.59
+      },
+      {
+        "product_id": "DTI055",
+        "product_name": "Toyo Bonus Green Regular Lid",
+        "size": "155g",
+        "category": "Canned sardines",
+        "srp": 18.7,
+        "estimate": 19.35
+      },
+      {
+        "product_id": "DTI065",
+        "product_name": "Toyo Regular Lid",
+        "size": "155g",
+        "category": "Canned sardines",
+        "srp": 18.72,
+        "estimate": 18.13
+      },
+      {
+        "product_id": "DTI007",
+        "product_name": "555",
+        "size": "150g",
+        "category": "Beef loaf",
+        "srp": 19.5,
+        "estimate": 21.68
+      },
+      {
+        "product_id": "DTI012",
+        "product_name": "El Rancho",
+        "size": "155g",
+        "category": "Beef loaf",
+        "srp": 19.5,
+        "estimate": 22.09
+      },
+      {
+        "product_id": "DTI060",
+        "product_name": "Toyo EOC",
+        "size": "155g",
+        "category": "Canned sardines",
+        "srp": 19.58,
+        "estimate": 18.13
+      },
+      {
+        "product_id": "DTI160",
+        "product_name": "Speed Long Bar Blue",
+        "size": "360g",
+        "category": "Laundry soap",
+        "srp": 20.0,
+        "estimate": 20.46
+      },
+      {
+        "product_id": "DTI054",
+        "product_name": "Toyo Bonus Green EOC",
+        "size": "155g",
+        "category": "Canned sardines",
+        "srp": 20.0,
+        "estimate": 23.63
+      },
+      {
+        "product_id": "DTI161",
+        "product_name": "Speed Long Bar Blue",
+        "size": "360g",
+        "category": "Laundry soap",
+        "srp": 20.5,
+        "estimate": 20.46
+      },
+      {
+        "product_id": "DTI213",
+        "product_name": "Datu Puti",
+        "size": "350ml",
+        "category": "Soy sauce",
+        "srp": 20.5,
+        "estimate": 21.54
+      },
+      {
+        "product_id": "DTI051",
+        "product_name": "Lucky 7",
+        "size": "155g",
+        "category": "Canned sardines",
+        "srp": 20.5,
+        "estimate": 23.63
+      },
+      {
+        "product_id": "DTI154",
+        "product_name": "Speed Long Bar (White, Speckled Blue, Kalamansi)",
+        "size": "360g",
+        "category": "Laundry soap",
+        "srp": 21.0,
+        "estimate": 20.46
+      },
+      {
+        "product_id": "DTI212",
+        "product_name": "Datu Puti",
+        "size": "350ml",
+        "category": "Soy sauce",
+        "srp": 21.25,
+        "estimate": 22.5
+      },
+      {
+        "product_id": "DTI155",
+        "product_name": "Speed Long Bar (White, Speckled Blue, Kalamansi)",
+        "size": "360g",
+        "category": "Laundry soap",
+        "srp": 21.5,
+        "estimate": 20.46
+      },
+      {
+        "product_id": "DTI162",
+        "product_name": "Speed Long Bar BLUE",
+        "size": "330g",
+        "category": "Laundry soap",
+        "srp": 21.5,
+        "estimate": 20.33
+      },
+      {
+        "product_id": "DTI156",
+        "product_name": "Speed Long Bar (WHITE, SPECKLED BLUE, KALAMANSI)",
+        "size": "330g",
+        "category": "Laundry soap",
+        "srp": 22.5,
+        "estimate": 20.33
+      },
+      {
+        "product_id": "DTI166",
+        "product_name": "Tide Bar ORIGINAL SCENT",
+        "size": "380g",
+        "category": "Laundry soap",
+        "srp": 24.0,
+        "estimate": 24.25
+      },
+      {
+        "product_id": "DTI110",
+        "product_name": "Wilkins",
+        "size": "1L",
+        "category": "Distilled water",
+        "srp": 25.0,
+        "estimate": 16.01
+      },
+      {
+        "product_id": "DTI102",
+        "product_name": "Absolute",
+        "size": "1L",
+        "category": "Distilled water",
+        "srp": 25.0,
+        "estimate": 16.18
+      },
+      {
+        "product_id": "DTI157",
+        "product_name": "Speed Long Bar (WHITE, BLUE, SPECKLED BLUE, KALAMANSI)",
+        "size": "370g",
+        "category": "Laundry soap",
+        "srp": 25.75,
+        "estimate": 25.7
+      },
+      {
+        "product_id": "DTI124",
+        "product_name": "Nelicom Special",
+        "size": "350ml",
+        "category": "Fish sauce (patis)",
+        "srp": 31.75,
+        "estimate": 25.9
+      },
+      {
+        "product_id": "DTI123",
+        "product_name": "Nelicom Special",
+        "size": "350ml",
+        "category": "Fish sauce (patis)",
+        "srp": 32.75,
+        "estimate": 27.52
+      },
+      {
+        "product_id": "DTI101",
+        "product_name": "Winner",
+        "size": "150g",
+        "category": "Corned beef",
+        "srp": 33.75,
+        "estimate": 37.31
+      },
+      {
+        "product_id": "SM083",
+        "product_name": "Absolute Distilled Water",
+        "size": "1.5L",
+        "category": "Distilled water",
+        "srp": 38.5,
+        "estimate": 24.24
+      },
+      {
+        "product_id": "SM076",
+        "product_name": "Hygienix Soap Sakura",
+        "size": "125g",
+        "category": "Toilet soap",
+        "srp": 38.92,
+        "estimate": 50.32
+      },
+      {
+        "product_id": "SM080",
+        "product_name": "Hygienix Soap Pure Defense",
+        "size": "125g",
+        "category": "Toilet soap",
+        "srp": 40.0,
+        "estimate": 50.32
+      },
+      {
+        "product_id": "DTI169",
+        "product_name": "CDO Chinese Style",
+        "size": "165g",
+        "category": "Luncheon meat",
+        "srp": 41.0,
+        "estimate": 55.65
+      },
+      {
+        "product_id": "SM019",
+        "product_name": "El Rancho Corned Beef Loaf",
+        "size": "220g",
+        "category": "Beef loaf",
+        "srp": 41.5,
+        "estimate": 31.57
+      },
+      {
+        "product_id": "DTI089",
+        "product_name": "Jersey Sweetened Condensed Creamer",
+        "size": "390g",
+        "category": "Condensed milk",
+        "srp": 44.5,
+        "estimate": 76.79
+      },
+      {
+        "product_id": "SM062",
+        "product_name": "Datu Puti Soy Sauce",
+        "size": "1L",
+        "category": "Soy sauce",
+        "srp": 59.0,
+        "estimate": 57.72
+      },
+      {
+        "product_id": "SM082",
+        "product_name": "Natures Spring Water",
+        "size": "6.6L",
+        "category": "Purified water",
+        "srp": 74.5,
+        "estimate": 84.96
+      },
+      {
+        "product_id": "DTI105",
+        "product_name": "Absolute",
+        "size": "6L",
+        "category": "Distilled water",
+        "srp": 83.0,
+        "estimate": 55.01
+      },
+      {
+        "product_id": "DTI113",
+        "product_name": "Wilkins",
+        "size": "7L",
+        "category": "Distilled water",
+        "srp": 90.0,
+        "estimate": 64.85
+      },
+      {
+        "product_id": "SM011",
+        "product_name": "Purefoods Corned Beef",
+        "size": "210g",
+        "category": "Corned beef",
+        "srp": 114.0,
+        "estimate": 49.39
+      },
+      {
+        "product_id": "SM015",
+        "product_name": "Purefoods Corned Beef",
+        "size": "380g",
+        "category": "Corned beef",
+        "srp": 188.0,
+        "estimate": 90.38
+      },
+      {
+        "product_id": "SM014",
+        "product_name": "Delimondo Corned Beef Ranch Style",
+        "size": "380g",
+        "category": "Corned beef",
+        "srp": 193.0,
+        "estimate": 95.04
+      },
+      {
+        "product_id": "SM023",
+        "product_name": "Spam Luncheon Meat Less Sodium",
+        "size": "12oz",
+        "category": "Luncheon meat",
+        "srp": 227.5,
+        "estimate": 121.16
+      }
+    ]
+  },
+  "finished_at": "2026-12-12T04:11:04.864164+00:00"
+}

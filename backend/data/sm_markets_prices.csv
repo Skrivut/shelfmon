@@ -1,0 +1,149 @@
+﻿product_id,dti_listed,category,product_name,size,dti_srp,sm_size,sm_pieces,sm_regular_price,sm_sale_price,sm_branch,date_checked,product_link,notes
+DTI092,yes,Corned beef,Argentina,150g,36.75,150g,1,36.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: Argentina Corned Beef
+DTI008,yes,Beef loaf,Argentina,150g,22.00,150g,1,22.00,21.00,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: Argentina Beef Loaf
+DTI011,yes,Beef loaf,CDO,150g,21.75,150g,1,21.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: CDO Beef Loaf
+DTI170,yes,Luncheon meat,Purefoods Chinese Style,165g,40.00,170g,1,45.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: Purefoods Chinese Luncheon Meat
+DTI072,yes,Coffee 3-in-1,Kopiko Black,30g,8.50,30g,30,239.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: Kopiko Black Coffee
+DTI089,yes,Condensed milk,Jersey Sweetened Condensed Creamer,390g,44.50,390g,1,44.50,42.50,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: Jersey Sweetened Condensed Milk
+DTI128,yes,Instant noodles,Lucky Me! (Instant Mami Chicken na Chicken and Instant Mami Beef na Beef),55g,9.00,55g,6,54.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: Lucky Me Instant Mami Chicken
+DTI106,yes,Distilled water,SM Bonus,325mL,6.50,325mL,1,6.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: SM Bonus Distilled Water
+DTI107,yes,Distilled water,SM Bonus,500mL,8.50,500mL,1,8.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: SM Bonus Distilled Water
+DTI070,yes,Coffee 3-in-1,Blend 45 3-in-1 Original,18g,5.50,18g,10,55.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: Blend 45 Coffee 3in1
+SM046,yes,Instant noodles,Lucky Me Instant Mami Beef,55g,9.00,55g,6,54.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,Same DTI entry as DTI128
+DTI109,yes,Distilled water,SM Bonus,6.6L,54.50,6.6L,1,54.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: SM Bonus Distilled Water
+DTI187,yes,Mineral water,Summit,6L,75.00,6L,1,72.95,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: Summit Natural Drinking Water
+DTI200,yes,Purified water,Natures Spring,1L,16.50,1L,1,16.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: Natures Spring Water
+DTI186,yes,Mineral water,Summit,500mL,12.00,500mL,1,12.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: Summit Natural Drinking Water
+DTI201,yes,Purified water,Natures Spring,500mL,10.50,500mL,1,10.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: Natures Spring Water
+DTI203,yes,Purified water,Wilkins Pure,500mL,11.00,500mL,1,11.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,SM name: Wilkins Pure Water
+DTI050,yes,Canned sardines,555 Bonus Pack,155g,20.50,,,,,,,,
+DTI051,yes,Canned sardines,Lucky 7,155g,20.50,,,,,,,,
+DTI068,yes,Canned sardines,Saba Philippines Sardines,155g,21.50,,,,,,,,
+DTI058,yes,Canned sardines,King Cup Regular Lid,155g,18.00,,,,,,,,
+DTI053,yes,Canned sardines,Atami Regular Lid,155g,22.50,,,,,,,,
+DTI054,yes,Canned sardines,Toyo Bonus Green EOC,155g,20.00,,,,,,,,
+DTI093,yes,Corned beef,Argentina,175g,41.75,,,,,,,,
+DTI094,yes,Corned beef,Star Corned Beef,150g,34.00,,,,,,,,
+DTI095,yes,Corned beef,Bingo,150g,23.00,,,,,,,,
+DTI097,yes,Corned beef,El Rancho,150g,31.25,,,,,,,,
+DTI101,yes,Corned beef,Winner,150g,33.75,,,,,,,,
+DTI009,yes,Beef loaf,Argentina,170g,25.00,,,,,,,,
+DTI007,yes,Beef loaf,555,150g,19.50,,,,,,,,
+DTI013,yes,Beef loaf,Purefoods,150g,18.15,,,,,,,,
+DTI014,yes,Beef loaf,Purefoods,200g,24.90,,,,,,,,
+DTI172,yes,Meat loaf,Argentina,150g,23.75,,,,,,,,
+DTI173,yes,Meat loaf,Argentina,170g,25.25,,,,,,,,
+DTI174,yes,Meat loaf,CDO,150g,21.75,,,,,,,,
+DTI169,yes,Luncheon meat,CDO Chinese Style,165g,41.00,,,,,,,,
+DTI075,yes,Coffee 3-in-1,Nescafe Original,20g,7.75,,,,,,,,
+DTI074,yes,Coffee 3-in-1,Great Taste Original Twin Pack,33g,10.00,,,,,,,,
+DTI069,yes,Coffee 3-in-1,San Mig Coffee 3-in-1 Original,20g,7.50,,,,,,,,
+DTI193,yes,Powdered milk,Bear Brand,135g,50.00,,,,,,,,
+DTI194,yes,Powdered milk,Birch Tree Full Cream Milk,150g,70.75,,,,,,,,
+DTI195,yes,Powdered milk,Jersey Fortified Instant Powdered Milk Drink,300g,96.25,,,,,,,,
+DTI115,yes,Evaporated milk,Angel Filled Milk,370mL,48.00,,,,,,,,
+DTI129,yes,Instant noodles,Payless (Chicken Espesyal and Beef Paborito Flavor),55g,7.50,,,,,,,,
+DTI015,yes,Bread,Pinoy Pandesal (10pcs./pack),250g,27.25,,,,,,,,
+DTI016,yes,Bread,Pinoy Tasty,450g,44.00,,,,,,,,
+DTI212,yes,Soy sauce,Datu Puti,350ml,21.25,,,,,,,,
+DTI216,yes,Soy sauce,Silver Swan,350ml,22.25,,,,,,,,
+DTI214,yes,Soy sauce,Silver Swan Doy Pack,200ml,12.00,,,,,,,,
+DTI229,yes,Vinegar,Datu Puti - White Vinegar,350ml,19.25,,,,,,,,
+DTI233,yes,Vinegar,Silver Swan Sukang Puti,350ml,19.25,,,,,,,,
+DTI231,yes,Vinegar,Silver Swan Sukang Puti Doy Pack,200ml,8.75,,,,,,,,
+DTI120,yes,Fish sauce (patis),Datu Puti,350ml,28.50,,,,,,,,
+DTI118,yes,Fish sauce (patis),Lorins PET Bottle,350ml,27.50,,,,,,,,
+DTI223,yes,Toilet soap,Safeguard Pure White,55g,22.00,,,,,,,,
+DTI225,yes,Toilet soap,Safeguard Pure White,82g,31.25,,,,,,,,
+DTI221,yes,Toilet soap,Safeguard Pure White,119g,49.00,,,,,,,,
+DTI145,yes,Laundry soap,Surf Detergent Bar Active Clean Power Bula Power Puti - BLUE,360g,23.25,,,,,,,,
+DTI146,yes,Laundry soap,"Surf Detergent Bar Active Clean Power Bula Power Puti (KALAMANSI, TAWAS)",360g,24.50,,,,,,,,
+DTI166,yes,Laundry soap,Tide Bar ORIGINAL SCENT,380g,24.00,,,,,,,,
+DTI164,yes,Laundry soap,"Champion Bar (SUPRA CLEAN, CITRUS FRESH)",370g,25.00,,,,,,,,
+DTI111,yes,Distilled water,Wilkins,330mL,12.00,,,,,,,,
+DTI112,yes,Distilled water,Wilkins,500mL,17.00,,,,,,,,
+DTI110,yes,Distilled water,Wilkins,1L,25.00,,,,,,,,
+DTI196,yes,Purified water,SM Bonus,300mL,5.00,,,,,,,,
+SM001,no,Processed meat,CDO Pork Longganisa,250g,,250g,,92.00,,Default Store,2026-12-12,https://smmarkets.ph,
+SM002,no,Snacks,Boy Bawang Cornick Garlic,,,,,22.50,,Default Store,2026-12-12,https://smmarkets.ph,Site shows 90G on the label but 100g in the name: check the pack
+SM003,no,Seasoning,Ajinomoto Umami Seasoning,11g,,11g,18,78.50,74.50,Default Store,2026-12-12,https://smmarkets.ph,
+SM004,no,Snacks,Rebisco Crackers Plain,,,,10,72.50,,Default Store,2026-12-12,https://smmarkets.ph,Site shows 33G on the label but 35g in the name: check the pack
+SM005,no,Canned sardines,555 Sardines In Tomato Sauce,155g,,155g,1,24.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,"DTI lists the 555 Bonus Pack, which may be a different can, so it is not matched"
+SM006,no,Canned sardines,Mega Sardines In Tomato Sauce,155g,,155g,1,25.25,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM007,no,Canned sardines,Mega Sardines In Tomato Sauce Chili,155g,,155g,1,26.25,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM008,no,Canned sardines,555 Sardines Spanish Style,155g,,155g,1,32.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM009,no,Canned sardines,Young's Town Sardines In Tomato Sauce,155g,,155g,1,24.00,23.00,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM010,no,Canned sardines,555 Sardines In Tomato Sauce Chili,155g,,155g,1,24.25,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM011,no,Corned beef,Purefoods Corned Beef,210g,,210g,2,228.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM012,no,Corned beef,Argentina Corned Beef,260g,,260g,1,59.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM013,no,Corned beef,Highlands Corned Beef,150g,,150g,1,64.75,61.75,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM014,no,Corned beef,Delimondo Corned Beef Ranch Style,380g,,380g,1,193.00,184.00,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM015,no,Corned beef,Purefoods Corned Beef,380g,,380g,1,188.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM016,no,Beef loaf,Argentina Beef Loaf,250g,,250g,1,35.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM017,no,Beef loaf,Purefoods Star Beef Loaf,150g,,150g,1,21.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,"DTI lists ""Purefoods"" beef loaf 150g, which may not be the Star one, so it is not matched"
+SM018,no,Beef loaf,CDO Beef Loaf,210g,,210g,1,31.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM019,no,Beef loaf,El Rancho Corned Beef Loaf,220g,,220g,1,41.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM020,no,Luncheon meat,Purefoods Luncheon Meat Chinese Style,350g,,350g,1,85.50,82.00,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM021,no,Luncheon meat,Purefoods Luncheon Meat,340g,,340g,1,188.00,180.00,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM022,no,Luncheon meat,Maling Luncheon Meat Chicken,397g,,397g,1,165.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM023,no,Luncheon meat,Spam Luncheon Meat Less Sodium,12oz,,12oz,1,227.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM024,no,Luncheon meat,Delimondo Luncheon Meat,260g,,260g,1,112.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM025,no,Coffee 3-in-1,Kopiko Brown Coffee Twin Pack,53g,,53g,5,70.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM026,no,Coffee 3-in-1,Kopiko Brown Coffee,,,,30,239.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,Label says 27.5g but the name says 125g
+SM027,no,Coffee 3-in-1,San Mig Coffee Sugar Free Original,7g,,7g,20,159.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM028,no,Coffee 3-in-1,Kopiko Black Coffee,,,,10,79.95,,SM City Cebu,2026-12-12,https://smmarkets.ph,Label says 30g but the name says 20g
+SM029,no,Coffee 3-in-1,San Mig Coffee Sugar Free White,9g,,9g,10,91.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM030,no,Coffee 3-in-1,San Mig Coffee Sugar Free Tipid Pack,7g,,7g,10,82.95,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM031,no,Coffee 3-in-1,Great Taste White Crema Twin Pack,50g,,50g,5,74.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM032,no,Coffee 3-in-1,Great Taste White Caramel Twin Pack,50g,,50g,5,74.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM033,no,Coffee 3-in-1,Kopiko L.A. Coffee,25g,,25g,10,82.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM034,no,Coffee 3-in-1,Kopiko Brown Coffee,,,,10,79.95,,SM City Cebu,2026-12-12,https://smmarkets.ph,Label says 27.5g but the name says 25g
+SM035,no,Cultured milk,Yakult Regular,90ml,,90ml,5,50.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM036,no,Fresh milk,Magnolia Fresh Milk,1L,,1L,1,114.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM037,no,Fresh milk,Nestle Fresh Milk,1L,,1L,1,119.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM038,no,Snacks,Choc Nut Peanut Milk Chocolate,,,,24,56.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM039,no,Evaporated milk,Alaska Evaporada,,,,1,35.95,,SM City Cebu,2026-12-12,https://smmarkets.ph,Label says 360mL but the name says 370mL
+SM040,no,Choco malt drink,Milo Activ-Go Winner,24g,,24g,12,124.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM041,no,Condensed milk,Alaska Condensada Pouch,545g,,545g,1,92.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM042,no,Powdered milk,Birch Tree Fortified Milk,300g,,300g,1,96.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM043,no,Powdered milk,Bear Brand Fortified with Iron,300g,,300g,1,114.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,"Name says 320g, but the label and the pack photo say 300g"
+SM044,no,Powdered milk,Bear Brand Adult Plus,1.2kg,,1.2kg,1,519.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM045,no,Fresh milk,Selecta Farm Fresh Savers Pack,1L,,1L,2,216.00,185.00,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM047,no,Dry noodles,Lucky Me Pancit Canton Chilimansi,80g,,80g,6,88.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM048,no,Dry noodles,Indomie Goreng Fried Noodles,85g,,85g,5,120.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM049,no,Cup noodles,Nissin Cup Noodles Creamy Seafood Mini Cup,,,,1,23.00,22.00,SM City Cebu,2026-12-12,https://smmarkets.ph,Label says 45g but the name says 40g
+SM050,no,Cup noodles,Nissin Cup Noodles Beef Mini Cup,40g,,40g,1,23.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM051,no,Cup noodles,Nissin Cup Noodles Bulalo Mini Cup,40g,,40g,1,23.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM052,no,Cup noodles,Lucky Me Supreme Sotanghon,28g,,28g,1,26.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM053,no,Cup noodles,Nissin Cup Noodles Hot Cheesy Seafood,50g,,50g,1,25.25,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM054,no,Dry noodles,Lucky Me Pancit Canton Kalamansi,80g,,80g,6,88.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM055,no,Cup noodles,Lucky Me Supreme La Paz Batchoy,40g,,40g,1,22.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM056,no,Dry noodles,Super Q Golden Bihon,500g,,500g,1,46.25,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM057,no,Seasoning,Maggi Magic Sarap,8g,,8g,16,77.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM058,no,Condiment set,Datu Puti Pares Pack Vinegar and Soy Sauce,1L,,1L,2,98.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,One vinegar and one soy sauce
+SM059,no,Snacks,Rebisco Sandwich Flavor Bunch,31g,,31g,10,72.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM060,no,Sauces,Mama Sita Oyster Sauce,14oz,,14oz,1,115.50,108.75,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM061,no,Sauces,UFC Sweet Chili Sauce,340g,,340g,1,46.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM062,no,Soy sauce,Datu Puti Soy Sauce,1L,,1L,1,59.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM063,no,Sauces,Mama Sita Oyster Sauce Sachet,30g,,30g,12,73.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM064,no,Seasoning,Maggi Magic Sarap,150g,,150g,1,76.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM065,no,Soy sauce,Select Soy Sauce,1L,,1L,1,54.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM066,no,Vinegar,SM Bonus Vinegar Hot & Spiced,350ml,,350ml,1,37.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM067,no,Soy sauce,Silver Swan Soy Sauce,1L,,1L,1,61.50,58.50,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM068,no,Sauces,Mang Tomas Lechon Sauce Regular,550g,,550g,1,54.00,52.00,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM069,no,Toilet soap,Bioderm Soap Coolness,90g,,90g,1,38.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM070,no,Toilet soap,Safeguard Floral Pink with Aloe,,,,3,106.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,Label says 78g but the name says 85g
+SM071,no,Toilet soap,Safeguard White Camellia,115g,,115g,3,149.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM072,no,Toilet soap,Bioderm Soap Bloom,90g,,90g,1,36.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM073,no,Toilet soap,Safeguard Pure White Family Pack,,,,6,289.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,Label says 115g but the name says 130g; DTI's current list has 119g
+SM074,no,Toilet soap,Irish Spring Original,3.75oz,,3.75oz,3,179.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM075,no,Toilet soap,Dove Beauty Bar Pink,90g,,90g,3,176.75,153.00,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM076,no,Toilet soap,Hygienix Soap Sakura,125g,,125g,3,116.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM077,no,Toilet soap,Kojie San Skin Lightening Soap,100g,,100g,3,152.75,120.00,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM078,no,Toilet soap,Palmolive Naturals Pinkish Glow Value Pack,115g,,115g,3,103.75,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM079,no,Toilet soap,Bioderm Soap Bloom,135g,,135g,1,48.75,41.00,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM080,no,Toilet soap,Hygienix Soap Pure Defense,125g,,125g,3,120.00,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM081,no,Distilled water,Natures Spring Distilled Water,10L,,10L,1,106.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM082,no,Purified water,Natures Spring Water,6.6L,,6.6L,1,74.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM083,no,Distilled water,Absolute Distilled Water,1.5L,,1.5L,1,38.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,
+SM084,no,Distilled water,Natures Spring Distilled Water,6.6L,,6.6L,1,84.50,,SM City Cebu,2026-12-12,https://smmarkets.ph,

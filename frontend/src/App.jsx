@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { BarChart2, Cpu, HelpCircle, Layers, ScanLine } from "lucide-react";
+import { Link } from "react-router-dom";
 import { api } from "./api";
+import Logo from "./components/Logo";
 import CompareTab from "./components/CompareTab";
 import GuideModal from "./components/GuideModal";
 import MlLabTab from "./components/MlLabTab";
@@ -36,21 +38,15 @@ export default function App() {
         {/* Compact Game-HUD Header */}
         <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-slate-950/95 px-4 py-2.5 backdrop-blur">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              {/* Pokeball-inspired ShelfMon Tag Emblem */}
-              <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true" className="shrink-0">
-                <circle cx="18" cy="18" r="16" fill="#0f172a" stroke="#10b981" strokeWidth="2.5" />
-                <path d="M2,18 A16,16 0 0,1 34,18 Z" fill="#10b981" />
-                <line x1="2" y1="18" x2="34" y2="18" stroke="#020617" strokeWidth="3" />
-                <circle cx="18" cy="18" r="5" fill="#020617" stroke="#e2e8f0" strokeWidth="2" />
-              </svg>
+            <Link to="/" className="flex items-center gap-2.5" title="Back to the home page">
+              <Logo />
               <div>
                 <h1 className="text-sm font-black tracking-tight text-white">ShelfMon</h1>
                 <p className="text-[10px] font-medium text-slate-400">
                   {health ? `${health.counts.creatures} Captured • ${health.counts.products} SKUs` : "Retail Price Dex"}
                 </p>
               </div>
-            </div>
+            </Link>
 
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-[10px] font-semibold">
