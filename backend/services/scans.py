@@ -77,18 +77,19 @@ def check_scan(scan: dict[str, Any], product: dict[str, Any] | None) -> dict[str
 def save_scan(scan: dict[str, Any], result: dict[str, Any], user_id: int | None) -> int:
     conn = get_connection()
     try:
-        cursor = conn.execute(
+        saved = conn.execute(
             """
             INSERT INTO scans (product_id, product_name, size, pieces, price, seen, store, source, status, flag, srp, created_at, user_id)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            RETURNING id
             """,
             (
                 scan["product_id"], scan["product_name"], scan["size"], scan["pieces"], scan["price"], scan["seen"],
                 " ".join(scan["store"].split()), scan["source"], result["status"], result["flag"], result["srp"],
                 datetime.now(timezone.utc).isoformat(), user_id,
             ),
-        )
+        ).fetchone()
         conn.commit()
-        return int(cursor.lastrowid)
+        return saved["id"]
     finally:
         conn.close()

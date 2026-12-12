@@ -30,7 +30,7 @@ No generative AI is used.
 
 We also trained a model (Random Forest and Ridge) to estimate a product's price. On products it hadn't seen, its typical error was 15.9%, while a simple category average got 12.7%. The app doesn't use it. The results are on the `/model` page.
 
-Approved shelf scans are added each time it's trained again (`python -m ml.train_model` in the backend folder). All scans of one pack count once, at their middle price, and scans never score the model.
+Approved shelf scans are added each time it's trained again (`python -m ml.train_model` in the backend folder, with `--online` to use the live website's scans). All scans of one pack count once, at their middle price, and scans never score the model.
 
 ## Data
 
@@ -82,7 +82,18 @@ python -m unittest test_accounts test_scans test_catalog test_price_check test_t
 
 ## Put it online
 
-- **Backend (Render):** uses `render.yaml`. Accounts and scans are saved in a SQLite file, which Render erases on every restart unless you add a permanent disk and point `SHELFMON_DB` to it.
-- **Frontend (Vercel):** set the root directory to `frontend` and `VITE_API_URL` to the backend's address. The live camera only works on `https://` or `localhost`.
+The website runs on Vercel, the backend on Render, and accounts and scans are saved in a Neon PostgreSQL database. Render's free plan erases files when it restarts, so the SQLite file is only for laptops.
+
+1. **Neon:** create a project in the same region as the Render service, then copy its connection link. The link holds a password, so never put it in Git.
+2. **Render:** uses `render.yaml`. Set `DATABASE_URL` to the Neon link. The tables are made by themselves.
+3. **Vercel:** set the root directory to `frontend` and `VITE_API_URL` to the backend's address.
+4. **Check:** open `/api/health` on the backend. It should say `"database": "online"`.
+5. **Make the online admin** from your laptop, in the backend folder. It asks for the Neon link and keeps it hidden:
+
+   ```powershell
+   python create_admin.py --online
+   ```
+
+The live camera only works on `https://` or `localhost`. Free services sleep when unused, so the first visit can take about a minute.
 
 ShelfMon is a student project and isn't affiliated with DTI or SM Markets.

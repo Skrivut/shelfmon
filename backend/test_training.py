@@ -1,11 +1,10 @@
-import tempfile
 import unittest
-from pathlib import Path
 
 import database
 from ml.scan_prices import load_scan_prices
 from ml.sm_products import load_sm_products
 from ml.train_model import brand_group, load_products, with_scans
+from testing import fresh_database
 
 
 class ApprovedScansInTraining(unittest.TestCase):
@@ -15,13 +14,7 @@ class ApprovedScansInTraining(unittest.TestCase):
         cls.rows = rows + load_sm_products(rows)
 
     def setUp(self):
-        self.folder = tempfile.TemporaryDirectory()
-        self.old_path, database.DB_PATH = database.DB_PATH, Path(self.folder.name) / "test.db"
-        database.init_db()
-
-    def tearDown(self):
-        database.DB_PATH = self.old_path
-        self.folder.cleanup()
+        fresh_database(self)
 
     def add(self, price, product_id="DTI193", size="135g", pieces=1, seen="shelf", review="approved"):
         conn = database.get_connection()

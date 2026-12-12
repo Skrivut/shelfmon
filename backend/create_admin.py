@@ -1,18 +1,26 @@
-"""Make an admin account. Run from the backend folder: python create_admin.py
+"""Make an admin account. Run from the backend folder:
+
+    python create_admin.py             for the app on this laptop
+    python create_admin.py --online    for the live website. Asks for the database's connection link.
 
 If the email already has an account, this makes it an admin and gives it the new password.
 """
 
 from __future__ import annotations
 
+import argparse
 import re
 from getpass import getpass
 
-from database import init_db
+from database import init_db, use_online
 from services.accounts import make_admin
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--online", action="store_true", help="make the admin on the live website")
+    if parser.parse_args().online:
+        use_online()
     init_db()
     email = input("Email: ").strip()
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):

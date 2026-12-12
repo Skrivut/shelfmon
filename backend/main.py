@@ -13,8 +13,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+import database
 from account_routes import optional_user, router
-from database import init_db
 from services.accounts import AccountError
 from services.catalog import load_catalog, suggest
 from services.scans import check_scan, save_scan
@@ -25,7 +25,9 @@ ML_ARTIFACTS = Path(__file__).resolve().parent / "ml" / "artifacts"
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    init_db()
+    if os.getenv("RENDER") and not database.DATABASE_URL:
+        print("WARNING: DATABASE_URL isn't set, so accounts and scans will be erased when Render restarts.", flush=True)
+    database.init_db()
     yield
 
 
@@ -55,7 +57,7 @@ def account_error(_: Request, error: AccountError) -> JSONResponse:
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
-    return {"status": "ok"}
+    return {"status": "ok", "database": "online" if database.DATABASE_URL else "local file"}
 
 
 @app.get("/api/catalog")

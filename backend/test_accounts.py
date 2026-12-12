@@ -1,24 +1,20 @@
 """Run from the backend folder: python test_accounts.py"""
 
-import tempfile
 import unittest
-from pathlib import Path
 
 from fastapi.testclient import TestClient
 
 import database
 from main import app
 from services import accounts
+from testing import TEST_PG, fresh_database
 
 PASSWORD = "only-for-tests"
 
 
 class AccountsTest(unittest.TestCase):
     def setUp(self):
-        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-        self.addCleanup(folder.cleanup)
-        self.addCleanup(setattr, database, "DB_PATH", database.DB_PATH)
-        database.DB_PATH = Path(folder.name) / "test.db"
+        fresh_database(self)
         accounts._failed.clear()
         self.client = TestClient(app)
         self.client.__enter__()
@@ -46,7 +42,7 @@ class AccountsTest(unittest.TestCase):
         self.assertTrue(self.call("POST", "/scans", token, **(body | changes)).json()["saved"])
         conn = database.get_connection()
         try:
-            return conn.execute("SELECT MAX(id) FROM scans").fetchone()[0]
+            return conn.execute("SELECT MAX(id) AS id FROM scans").fetchone()["id"]
         finally:
             conn.close()
 
@@ -62,9 +58,12 @@ class AccountsTest(unittest.TestCase):
 
     def test_passwords_and_tokens_are_not_stored(self):
         token, _ = self.sign_up()
-        stored = database.DB_PATH.read_bytes()
-        self.assertNotIn(PASSWORD.encode(), stored)
-        self.assertNotIn(token.encode(), stored)
+        conn = database.get_connection()
+        stored = str([dict(r) for table in ("users", "sessions") for r in conn.execute(f"SELECT * FROM {table}").fetchall()])
+        conn.close()
+        self.assertIn("ana@example.com", stored)
+        self.assertNotIn(PASSWORD, stored)
+        self.assertNotIn(token, stored)
 
     def test_bad_sign_ups(self):
         good = {"name": "Ana", "email": "ana@example.com", "password": PASSWORD}
@@ -153,9 +152,23 @@ class AccountsTest(unittest.TestCase):
         self.call("POST", f"/review/scans/{high}", admin, decision="approve")
         self.assertEqual(self.call("POST", f"/review/scans/{high}", owner, decision="wrong", reason="price").status_code, 409)
 
-    def test_stores_and_old_database(self):
+    def test_stores(self):
         self.owner(self.admin(), "Gaisano  Main")
         self.assertEqual(self.call("GET", "/stores").json(), ["Gaisano Main", "SM City Cebu"])
+
+    def test_admin_command_can_run_again(self):
+        self.assertEqual(accounts.make_admin("Boss", "boss@example.com", PASSWORD), "created")
+        self.assertEqual(accounts.make_admin("Boss", "BOSS@example.com", "a-new-one"), "updated")
+        self.assertEqual(self.call("POST", "/auth/login", email="boss@example.com", password=PASSWORD).status_code, 401)
+        self.assertEqual(self.call("POST", "/auth/login", email="boss@example.com", password="a-new-one").status_code, 200)
+
+    def test_data_survives_a_restart(self):
+        token, _ = self.sign_up()
+        database.init_db()
+        self.assertEqual(self.call("GET", "/auth/me", token).status_code, 200)
+
+    @unittest.skipIf(TEST_PG, "only old SQLite files need this")
+    def test_old_database(self):
         # A scans table from before accounts gets the new columns and keeps its rows.
         conn = database.get_connection()
         conn.execute("PRAGMA foreign_keys = OFF")

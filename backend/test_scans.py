@@ -1,8 +1,6 @@
 """Run from the backend folder: python test_scans.py"""
 
-import tempfile
 import unittest
-from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -10,6 +8,7 @@ import database
 from main import app
 from services.catalog import load_catalog
 from services.tag_reader import find_price, read_tag
+from testing import fresh_database
 
 
 def tag(*lines):
@@ -63,10 +62,7 @@ class TagReaderTest(unittest.TestCase):
 
 class ScanApiTest(unittest.TestCase):
     def setUp(self):
-        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-        self.addCleanup(folder.cleanup)
-        self.addCleanup(setattr, database, "DB_PATH", database.DB_PATH)
-        database.DB_PATH = Path(folder.name) / "test.db"
+        fresh_database(self)
         self.client = TestClient(app)
         self.client.__enter__()
         self.addCleanup(self.client.__exit__, None, None, None)
@@ -78,7 +74,7 @@ class ScanApiTest(unittest.TestCase):
     def rows(self):
         conn = database.get_connection()
         try:
-            return [dict(r) for r in conn.execute("SELECT * FROM scans")]
+            return [dict(r) for r in conn.execute("SELECT * FROM scans").fetchall()]
         finally:
             conn.close()
 

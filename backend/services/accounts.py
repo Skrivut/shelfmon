@@ -9,12 +9,11 @@ from __future__ import annotations
 import hashlib
 import hmac
 import secrets
-import sqlite3
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from database import get_connection
+from database import DuplicateError, get_connection
 
 SESSION_DAYS = 30
 MAX_TRIES, TRY_MINUTES = 5, 15
@@ -57,12 +56,12 @@ def _token_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def public(user: dict[str, Any] | sqlite3.Row) -> dict[str, Any]:
+def public(user: Any) -> dict[str, Any]:
     """What a user may see about their own account."""
     return {key: user[key] for key in ("id", "name", "email", "role", "store")}
 
 
-def _start_session(conn: sqlite3.Connection, user_id: int) -> str:
+def _start_session(conn: Any, user_id: int) -> str:
     token = secrets.token_urlsafe(32)
     conn.execute("DELETE FROM sessions WHERE expires_at < ?", (_now().isoformat(),))
     conn.execute(
@@ -78,14 +77,13 @@ def sign_up(name: str, email: str, password: str) -> dict[str, Any]:
     conn = get_connection()
     try:
         try:
-            cursor = conn.execute(
-                "INSERT INTO users (name, email, password_hash, created_at) VALUES (?, ?, ?, ?)",
+            user = conn.execute(
+                "INSERT INTO users (name, email, password_hash, created_at) VALUES (?, ?, ?, ?) RETURNING *",
                 (name, email.lower(), hashed, _now().isoformat()),
-            )
-        except sqlite3.IntegrityError:
+            ).fetchone()
+        except DuplicateError:
             raise AccountError(409, "That email already has an account. Log in instead.") from None
-        token = _start_session(conn, int(cursor.lastrowid))
-        user = conn.execute("SELECT * FROM users WHERE id = ?", (cursor.lastrowid,)).fetchone()
+        token = _start_session(conn, user["id"])
         conn.commit()
         return {"token": token, "user": public(user)}
     finally:

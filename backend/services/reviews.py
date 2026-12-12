@@ -42,7 +42,7 @@ def scans_to_review(user: dict[str, Any], done: bool) -> dict[str, Any]:
             """,
             [user["id"], *values],
         ).fetchall()
-        count = conn.execute(f"SELECT COUNT(*) FROM scans WHERE {waiting}", values).fetchone()[0]
+        count = conn.execute(f"SELECT COUNT(*) AS total FROM scans WHERE {waiting}", values).fetchone()["total"]
     finally:
         conn.close()
     scans = [dict(r) | {"mine": bool(r["mine"])} for r in rows]

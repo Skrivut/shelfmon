@@ -9,6 +9,7 @@ error is still higher than a simple category average's.
 Run from the backend folder:
     python -m ml.train_model           train, test and save the model
     python -m ml.train_model --slow    same, with short pauses so you can follow the viewer page
+    python -m ml.train_model --online  learn from the live website's approved scans, not this laptop's
 
 How the score stays honest:
   * 80/20 split by brand within a category, so the test only has brand-and-category
@@ -38,6 +39,7 @@ from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder
 
+from database import use_online
 from ml.scan_prices import load_scan_prices
 from ml.sm_products import brand_of, load_sm_products
 
@@ -307,4 +309,8 @@ def _train(log: Progress) -> dict[str, Any]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--slow", action="store_true", help="pause between steps so you can follow the viewer page")
-    train(slow=parser.parse_args().slow)
+    parser.add_argument("--online", action="store_true", help="learn from the live website's approved scans")
+    options = parser.parse_args()
+    if options.online:
+        use_online()
+    train(slow=options.slow)
