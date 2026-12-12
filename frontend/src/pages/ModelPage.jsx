@@ -166,8 +166,8 @@ export default function ModelPage() {
         </Link>
         <h1 className="mt-6 text-3xl font-black tracking-tight text-white sm:text-4xl">Price estimator training</h1>
         <p className="mt-3 max-w-2xl leading-relaxed text-slate-300">
-          This model learns from real DTI and SM Markets prices to estimate what a product would normally cost, based on its category,
-          brand and pack size.
+          This model learns from real DTI prices, SM Markets prices and shoppers' approved shelf scans. It estimates what a product
+          would normally cost, based on its category, brand and pack size.
         </p>
 
         {offline && (
@@ -265,7 +265,7 @@ export default function ModelPage() {
               </Section>
             )}
 
-            <Section title="Train it again" note="Run this in the backend folder while this page is open. --slow adds short pauses so you can follow each step.">
+            <Section title="Train it again" note="Run this in the backend folder while this page is open. --slow adds short pauses so you can follow each step. Newly approved shelf scans are added each time.">
               <Command>python -m ml.train_model --slow</Command>
             </Section>
           </div>

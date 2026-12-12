@@ -1,7 +1,7 @@
 """Train the price estimator: what would a product like this normally cost?
 
-It learns from real DTI suggested prices (SRPs) and SM Markets prices, and estimates a
-typical price from a product's category, brand and pack size, for products DTI doesn't list.
+It learns from real DTI suggested prices (SRPs), SM Markets prices and shoppers' approved shelf
+scans, and estimates a typical price from a product's category, brand and pack size, for products DTI doesn't list.
 
 Status: not used by the app yet. It wins the practice rounds, but in the final test its typical
 error is still higher than a simple category average's.
@@ -14,6 +14,7 @@ How the score stays honest:
   * 80/20 split by brand within a category, so the test only has brand-and-category
     combinations the model has never seen.
   * Models are compared by cross-validation on the 80%. The 20% is scored once, at the end.
+  * Scans are only learned from, never scored. A scan of a brand being tested is left out of that test.
 """
 
 from __future__ import annotations
@@ -37,6 +38,7 @@ from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder
 
+from ml.scan_prices import load_scan_prices
 from ml.sm_products import brand_of, load_sm_products
 
 BACKEND = Path(__file__).resolve().parent.parent
@@ -145,6 +147,16 @@ def latest_only(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [r for r in rows if r["is_newest"]]
 
 
+def brand_group(row: dict[str, Any]) -> str:
+    return f"{row['category']}|{row['brand']}"
+
+
+def with_scans(known: list[dict[str, Any]], target: list[dict[str, Any]], scans: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Add scans to the training rows, except brands in the target, so no test answer leaks in."""
+    hidden = {brand_group(r) for r in target}
+    return known + [s for s in scans if brand_group(s) not in hidden]
+
+
 class Progress:
     """Prints each step and saves it, so the viewer page can follow along."""
 
@@ -193,27 +205,34 @@ def _train(log: Progress) -> dict[str, Any]:
     lists, rows = load_products()
     sm_rows = load_sm_products(rows)
     dti_count, rows = len(rows), rows + sm_rows
-    log.step("Load the prices", f"{dti_count} from {len(lists)} DTI lists and {len(sm_rows)} from SM Markets")
+    scans = load_scan_prices(rows)
+    log.step(
+        "Load the prices",
+        f"{dti_count} from {len(lists)} DTI lists, {len(sm_rows)} from SM Markets and {len(scans)} from approved shelf scans",
+    )
 
-    groups = np.array([f"{r['category']}|{r['brand']}" for r in rows])
+    groups = np.array([brand_group(r) for r in rows])
     train_index, test_index = next(GroupShuffleSplit(1, test_size=0.2, random_state=SEED).split(rows, groups=groups))
-    train_rows, test_rows = pick(rows, train_index), latest_only(pick(rows, test_index))
+    known_rows, test_rows = pick(rows, train_index), latest_only(pick(rows, test_index))
+    train_rows = with_scans(known_rows, test_rows, scans)
     log.step(
         "Split 80/20 by brand",
         f"Training on {len(train_rows)} prices; {len(test_rows)} products from unseen brands are locked away",
         dataset={
             "lists": lists,
-            "prices": len(rows),
+            "prices": len(rows) + len(scans),
+            "scan_prices": len(scans),
             "training_prices": len(train_rows),
             "training_products": len({r["product_id"] for r in train_rows}),
             "test_products": len(test_rows),
         },
     )
 
-    folds = [
-        (pick(train_rows, a), latest_only(pick(train_rows, b)))
-        for a, b in GroupKFold(FOLDS).split(train_rows, groups=groups[train_index])
-    ]
+    folds = []
+    for a, b in GroupKFold(FOLDS).split(known_rows, groups=groups[train_index]):
+        target = latest_only(pick(known_rows, b))
+        # Brands in the final test stay hidden during practice too.
+        folds.append((with_scans(pick(known_rows, a), target + test_rows, scans), target))
     actual = np.concatenate([prices(target) for _, target in folds])
     candidates = []
     for name in (BASELINE, *MODELS):
@@ -264,6 +283,7 @@ def _train(log: Progress) -> dict[str, Any]:
         },
     )
 
+    rows = rows + scans
     sizes: dict[str, dict[str, Any]] = {}
     for r in rows:
         seen = sizes.setdefault(r["category"], {"unit": r["size_unit"], "min": r["size_value"], "max": r["size_value"]})

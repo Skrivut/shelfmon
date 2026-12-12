@@ -30,6 +30,8 @@ No generative AI is used.
 
 We also trained a model (Random Forest and Ridge) to estimate a product's price. On products it hadn't seen, its typical error was 15.9%, while a simple category average got 12.7%. The app doesn't use it. The results are on the `/model` page.
 
+Approved shelf scans are added each time it's trained again (`python -m ml.train_model` in the backend folder). All scans of one pack count once, at their middle price, and scans never score the model.
+
 ## Data
 
 - `backend/data/dti_srp_history.csv`: suggested prices from five DTI bulletins, 2022 to 2026. The PDFs are in `backend/data/dti_bulletins/`.
@@ -75,7 +77,7 @@ This also resets the password of an existing account and makes it an admin. Stor
 
 ```powershell
 cd backend
-python -m unittest test_accounts test_scans test_catalog test_price_check
+python -m unittest test_accounts test_scans test_catalog test_price_check test_training
 ```
 
 ## Put it online

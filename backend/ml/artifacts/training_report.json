@@ -1,11 +1,11 @@
 {
   "status": "done",
   "total_steps": 8,
-  "started_at": "2026-12-12T04:10:57.090689+00:00",
+  "started_at": "2026-12-12T09:45:27.983976+00:00",
   "steps": [
     {
       "title": "Load the prices",
-      "detail": "781 from 5 DTI lists and 49 from SM Markets"
+      "detail": "781 from 5 DTI lists, 49 from SM Markets and 0 from approved shelf scans"
     },
     {
       "title": "Split 80/20 by brand",
@@ -95,6 +95,7 @@
       "2026-05"
     ],
     "prices": 830,
+    "scan_prices": 0,
     "training_prices": 667,
     "training_products": 195,
     "test_products": 48
@@ -532,5 +533,5 @@
       }
     ]
   },
-  "finished_at": "2026-12-12T04:11:04.864164+00:00"
+  "finished_at": "2026-12-12T09:45:36.244185+00:00"
 }
