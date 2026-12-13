@@ -86,7 +86,7 @@ The website runs on Vercel, the backend on Render, and accounts and scans are sa
 
 1. **Neon:** create a project in the same region as the Render service, then copy its connection link. The link holds a password, so never put it in Git.
 2. **Render:** uses `render.yaml`. Set `DATABASE_URL` to the Neon link. The tables are made by themselves.
-3. **Vercel:** set the root directory to `frontend` and `VITE_API_URL` to the backend's address.
+3. **Vercel:** set the root directory to `frontend` and the production branch to the one you want online. `frontend/vercel.json` sends `/api` to the backend, so change the address there if the Render service changes. Leave `VITE_API_URL` unset.
 4. **Check:** open `/api/health` on the backend. It should say `"database": "online"`.
 5. **Make the online admin** from your laptop, in the backend folder. It asks for the Neon link and keeps it hidden:
 

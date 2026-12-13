@@ -24,7 +24,7 @@ export const token = {
 
 async function request(path, options = {}) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45000);
+  const timer = setTimeout(() => controller.abort(), 90000); // a sleeping server takes about a minute to wake
   try {
     const res = await fetch(`${API_BASE}${path}`, {
       ...options,
@@ -39,7 +39,7 @@ async function request(path, options = {}) {
     return data;
   } catch (err) {
     if (err.name === "AbortError") {
-      throw new Error("Request timed out (45s). Render may be waking up—please try again.");
+      throw new Error("The server took too long to answer. Please try again.");
     }
     throw err;
   } finally {
