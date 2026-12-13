@@ -8,10 +8,10 @@ const details = (p) => [p.category, p.sm?.size || p.size, p.area].filter(Boolean
 
 /**
  * Choose which product a tag is for. `value` is null, a catalog product, or { name } for one we don't have.
- * `suggestions` are the closest matches found on the tag.
+ * `suggestions` are the closest matches found on the tag. `printed` is the name read from it, to search for or correct.
  */
-export default function ProductPicker({ products, suggestions, value, onChange, error }) {
-  const [query, setQuery] = useState("");
+export default function ProductPicker({ products, suggestions, printed = "", value, onChange, error }) {
+  const [query, setQuery] = useState(printed);
 
   if (value) {
     return (
@@ -32,7 +32,8 @@ export default function ProductPicker({ products, suggestions, value, onChange, 
   }
 
   const typed = query.trim();
-  const options = typed ? searchProducts(products, typed).slice(0, 6) : suggestions;
+  const found = typed ? searchProducts(products, typed).slice(0, 6) : [];
+  const options = found.length || (typed && typed !== printed) ? found : suggestions;
   return (
     <div>
       <label htmlFor="product-search" className="text-sm font-semibold text-slate-300">

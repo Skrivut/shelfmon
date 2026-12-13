@@ -154,7 +154,7 @@ class AccountsTest(unittest.TestCase):
 
     def test_stores(self):
         self.owner(self.admin(), "Gaisano  Main")
-        self.assertEqual(self.call("GET", "/stores").json(), ["Gaisano Main", "SM City Cebu"])
+        self.assertEqual(self.call("GET", "/stores").json(), ["7-Eleven MJ Cuenco", "Gaisano Main", "Metro Colon", "SM City Cebu"])
 
     def test_admin_command_can_run_again(self):
         self.assertEqual(accounts.make_admin("Boss", "boss@example.com", PASSWORD), "created")

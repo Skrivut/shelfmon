@@ -6,10 +6,11 @@ import CustomerLayout, { CatalogNotice, focusRing } from "../components/Customer
 import Field from "../components/Field";
 import PackIcon from "../components/PackIcon";
 import ProductPicker from "../components/ProductPicker";
+import StorePicker from "../components/StorePicker";
 import TagCamera from "../components/TagCamera";
 import { useAccount } from "../lib/account";
 import { useCatalog } from "../lib/catalog";
-import { openPhoto, prepare, readLines, startReader } from "../lib/ocr";
+import { openPhoto, prepare, readPhoto, startReader } from "../lib/ocr";
 import { packFor } from "../lib/packs";
 import { monthYear, peso, tooLow } from "../lib/prices";
 
@@ -24,6 +25,9 @@ const savedStore = () => {
     return "";
   }
 };
+
+/** The name as printed on the tag, without the pack size, which has its own box. */
+const productName = (text) => text.replace(/\s*\b\d+(\.\d+)?\s?(g|kg|ml|l)\b.*$/i, "").trim().slice(0, 100);
 
 function PhotoInput({ capture, onPhoto, className, children }) {
   return (
@@ -152,7 +156,7 @@ function Confirm({ tag, photo, source, products, onResult, onCancel }) {
   const [stores, setStores] = useState([]);
 
   useEffect(() => {
-    api.getStores().then(setStores, () => {}); // only suggestions, so typing still works without them
+    api.getStores().then(setStores, () => {}); // "Another store" still works without the list
   }, []);
 
   const choose = (next) => {
@@ -175,7 +179,7 @@ function Confirm({ tag, photo, source, products, onResult, onCancel }) {
     if (!(amount > 0 && amount <= 100000)) found.price = "Enter the price, like 38.50.";
     if (!(count >= 1 && count <= 500)) found.pieces = "Enter 1 or more.";
     if (!seen) found.seen = "Choose one.";
-    if (store.trim().length < 2) found.store = seen === "online" ? "Enter the website or online store." : "Enter the store's name.";
+    if (seen && store.trim().length < 2) found.store = seen === "online" ? "Enter the website or online store." : "Choose the store.";
     setErrors(found);
     if (Object.keys(found).length) return;
 
@@ -221,7 +225,7 @@ function Confirm({ tag, photo, source, products, onResult, onCancel }) {
   }
 
   const picture = photo && <img src={photo} alt="Your photo" className="max-h-56 w-full rounded-xl bg-slate-900 object-contain" />;
-  const picker = <ProductPicker products={products} suggestions={suggestions} value={product} onChange={choose} error={errors.product} />;
+  const picker = <ProductPicker products={products} suggestions={suggestions} printed={tag.sure ? "" : tag.printed} value={product} onChange={choose} error={errors.product} />;
 
   if (!adding) {
     return (
@@ -262,8 +266,11 @@ function Confirm({ tag, photo, source, products, onResult, onCancel }) {
         <Field id="pieces" label="Pieces in the pack" inputMode="numeric" maxLength={3} value={pieces} onChange={(e) => setPieces(e.target.value)} error={errors.pieces} />
       </div>
       <PlaceChoice value={seen} onChange={choosePlace} error={errors.seen} />
-      <Field id="store" label={seen === "online" ? "Website or online store" : "Store"} placeholder={seen === "online" ? "SM Markets" : "SM City Cebu"} maxLength={80} list={seen === "online" ? undefined : "store-names"} value={store} onChange={(e) => setStore(e.target.value)} error={errors.store} />
-      <datalist id="store-names">{stores.map((name) => <option key={name} value={name} />)}</datalist>
+      {seen === "online" ? (
+        <Field id="store" label="Website or online store" placeholder="SM Markets" maxLength={80} value={store} onChange={(e) => setStore(e.target.value)} error={errors.store} />
+      ) : (
+        seen && <StorePicker stores={stores} value={store} onChange={setStore} error={errors.store} />
+      )}
       {errors.form && <p role="alert" className="text-rose-300">{errors.form}</p>}
       <div className="space-y-3">
         <button type="submit" disabled={busy} className={primary}>{busy ? "Checking…" : "Check this price"}</button>
@@ -392,11 +399,19 @@ export default function ScanPage() {
     setStep("start");
   };
 
-  const read = async (canvas, source) => {
+  const read = async (picture, area, source) => {
     const current = ++job.current;
+    const canvas = prepare(picture, area);
+    // Copy it at full detail now, because the live camera stops when the next screen opens.
+    const frame = document.createElement("canvas");
+    const scale = Math.min(1, 4000 / Math.max(area.width, area.height)); // some phones can't draw anything bigger
+    const whole = { x: 0, y: 0, width: Math.round(area.width * scale), height: Math.round(area.height * scale) };
+    frame.width = whole.width;
+    frame.height = whole.height;
+    frame.getContext("2d").drawImage(picture, area.x, area.y, area.width, area.height, 0, 0, whole.width, whole.height);
     setStep("reading");
     try {
-      const lines = await readLines(canvas);
+      const { name, lines } = await readPhoto(frame, whole, canvas);
       const tag = await api.readTag(lines);
       if (current !== job.current) return;
       if (tag.several) {
@@ -407,7 +422,7 @@ export default function ScanPage() {
         restart("We couldn't read that photo. Move closer, avoid glare and try again, or type it instead.");
         return;
       }
-      setScan({ tag, source, photo: canvas.toDataURL("image/jpeg", 0.8) });
+      setScan({ tag: { ...tag, printed: productName(name) }, source, photo: canvas.toDataURL("image/jpeg", 0.8) });
       setStep("confirm");
     } catch {
       if (current === job.current) restart("Something went wrong while reading the photo. Check your connection, then try again.");
@@ -417,7 +432,7 @@ export default function ScanPage() {
   const readFile = async (file, source) => {
     try {
       const image = await openPhoto(file);
-      read(prepare(image, { x: 0, y: 0, width: image.naturalWidth, height: image.naturalHeight }), source);
+      read(image, { x: 0, y: 0, width: image.naturalWidth, height: image.naturalHeight }, source);
     } catch {
       restart("We couldn't open that file. Please choose a photo.");
     }
@@ -451,7 +466,7 @@ export default function ScanPage() {
           </>
         ) : step === "camera" ? (
           <TagCamera
-            onCapture={(video, area) => read(prepare(video, area), "camera")}
+            onCapture={(video, area) => read(video, area, "camera")}
             onCancel={() => restart()}
             onFail={() => restart("We couldn't open the camera. Allow it in your browser, or choose a photo instead.")}
           />

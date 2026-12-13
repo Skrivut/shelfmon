@@ -20,6 +20,7 @@ A scanned price is only shown to other shoppers after it's approved. A store own
 
 | Question | Method | File |
 |---|---|---|
+| Where is the tag? | Image processing: find the barcode, zoom in, even out the light and separate the small raised centavos | `frontend/src/lib/tag.js` |
 | What does the tag say? | OCR with Tesseract, in the browser. The photo never leaves the device. | `frontend/src/lib/ocr.js`, `backend/services/tag_reader.py` |
 | Which product is it? | TF-IDF (groups of letters) and cosine similarity | `backend/services/catalog.py` |
 | Is the price fair? | Rule: at or below the DTI price for the same size | `backend/services/price_check.py` |

@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { api } from "../api";
 import CustomerLayout, { focusRing } from "../components/CustomerLayout";
-import Field, { fieldStyle } from "../components/Field";
+import { fieldStyle } from "../components/Field";
 import LoadNotice from "../components/LoadNotice";
+import StorePicker from "../components/StorePicker";
 import { ROLES, useAccount } from "../lib/account";
 import { useLoad } from "../lib/load";
 import { shortDate } from "../lib/reviews";
@@ -17,7 +18,7 @@ function EditUser({ person, stores, onSaved, onCancel }) {
   const save = async (event) => {
     event.preventDefault();
     if (role === "owner" && store.trim().length < 2) {
-      setErrors({ store: "Enter the store this person owns." });
+      setErrors({ store: "Choose the store this person owns." });
       return;
     }
     setBusy(true);
@@ -42,10 +43,7 @@ function EditUser({ person, stores, onSaved, onCancel }) {
         )}
       </div>
       {role === "owner" && (
-        <>
-          <Field id="store" label="Store" list="store-names" placeholder="SM City Cebu" maxLength={80} value={store} onChange={(e) => setStore(e.target.value)} error={errors.store} hint="They'll only see scans from this store." />
-          <datalist id="store-names">{stores.map((name) => <option key={name} value={name} />)}</datalist>
-        </>
+        <StorePicker stores={stores} value={store} onChange={setStore} error={errors.store} hint="They'll only see scans from this store." />
       )}
       <label className="flex min-h-[44px] w-fit cursor-pointer items-center gap-2.5 text-slate-200">
         <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="h-5 w-5 accent-emerald-500" />

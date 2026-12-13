@@ -49,6 +49,10 @@ class TagReaderTest(unittest.TestCase):
         for one in (["WAS 24.00", ("P23.00", 100)], [("P38.50", 150), ("12.25", 30)], ["REG 24.00", "P23.00"], ["P17.00"], []):
             self.assertFalse(self.read(*one)["several"], one)
 
+    def test_grams_before_ounces(self):
+        self.assertEqual(self.read("OISHI PRAWN CRACKERS 2.12 oz. (60g)", "24.00")["size"], "60g")
+        self.assertEqual(self.read("PIATTOS 1.5 oz", "24.00")["size"], "1.5oz")
+
     def test_unknown_or_empty_tag(self):
         self.assertEqual(self.read()["matches"], [])
         self.assertFalse(self.read("OISHI PRAWN CRACKERS 60G", "P19.75")["sure"])

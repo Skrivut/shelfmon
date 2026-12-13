@@ -127,8 +127,12 @@ def shopper_prices(product_id: str) -> list[dict[str, Any]]:
         conn.close()
 
 
+# Always on the list, even before anyone scans there.
+STARTING_STORES = ("SM City Cebu", "Metro Colon", "7-Eleven MJ Cuenco")
+
+
 def store_names() -> list[str]:
-    """Stores to suggest while typing, so the same store is always spelled the same way."""
+    """Stores to choose from, so the same store is always spelled the same way."""
     conn = get_connection()
     try:
         rows = conn.execute(
@@ -139,7 +143,7 @@ def store_names() -> list[str]:
         ).fetchall()
     finally:
         conn.close()
-    names = {"sm city cebu": "SM City Cebu"}
+    names = {name.lower(): name for name in STARTING_STORES}
     for row in rows:
         names.setdefault(row["store"].lower(), row["store"])
     return sorted(names.values())

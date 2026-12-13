@@ -65,7 +65,10 @@ def _brand_on_tag(product: dict[str, Any], tag_words: list[str]) -> bool:
 
 def read_tag(lines: list[dict[str, Any]], catalog: list[dict[str, Any]]) -> dict[str, Any]:
     text = "\n".join(line["text"] for line in lines)
-    size, pieces = SIZE.search(text), PIECES.search(text)
+    # Packs often print both, such as "2.12 oz (60g)". DTI sizes are in grams and milliliters.
+    sizes = list(SIZE.finditer(text))
+    size = next((s for s in sizes if s[2].lower() != "oz"), sizes[0] if sizes else None)
+    pieces = PIECES.search(text)
     size_text = size[1] + {"ml": "mL", "l": "L"}.get(size[2].lower(), size[2].lower()) if size else ""
 
     name = " ".join(filter(_is_name_word, text.split()))
