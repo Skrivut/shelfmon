@@ -2,7 +2,7 @@ import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Camera, Search } from "lucide-react";
 import { api } from "../api";
-import CustomerLayout, { CatalogNotice, focusRing } from "../components/CustomerLayout";
+import { CatalogNotice, focusRing } from "../components/ui";
 import PackIcon from "../components/PackIcon";
 import { searchProducts, useCatalog } from "../lib/catalog";
 import { packFor } from "../lib/packs";
@@ -23,17 +23,17 @@ function verdict(p) {
   switch (p.status) {
     case "within_srp":
       return {
-        tone: "text-emerald-300",
+        tone: "text-good",
         text: p.difference === 0 ? "Matches DTI price" : `${peso(-p.difference)}${each} below DTI price`,
       };
     case "above_srp":
-      return { tone: "text-amber-300", text: `${peso(p.difference)}${each} above DTI price` };
+      return { tone: "text-warn", text: `${peso(p.difference)}${each} above DTI price` };
     case "size_mismatch":
-      return { tone: "text-slate-400", text: "Different pack size" };
+      return { tone: "text-muted", text: "Different pack size" };
     case "no_dti_srp":
-      return { tone: "text-slate-400", text: "No DTI price" };
+      return { tone: "text-muted", text: "No DTI price" };
     default:
-      return { tone: "text-slate-400", text: "DTI price" };
+      return { tone: "text-muted", text: "DTI price" };
   }
 }
 
@@ -42,24 +42,24 @@ function ProductRow({ product }) {
   const pieces = product.sm?.pieces ?? 1;
   const size = product.sm?.size || product.size;
   return (
-    <li className="border-b border-slate-800">
+    <li className="border-b border-line">
       <Link
         to={`/app/product/${product.id}`}
-        className={`flex items-center gap-3 rounded-lg py-3 transition hover:bg-slate-900 sm:px-2 ${focusRing}`}
+        className={`flex items-center gap-3 rounded-lg py-3 transition hover:bg-raised sm:px-2 ${focusRing}`}
       >
         <PackIcon pack={packFor(product)} size={48} />
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 font-semibold leading-snug text-white">{product.name}</span>
-          <span className="mt-0.5 block text-sm text-slate-400">
+          <span className="line-clamp-2 font-semibold leading-snug text-ink">{product.name}</span>
+          <span className="mt-0.5 block text-sm text-muted">
             {product.category}
             {size && `, ${size}`}
             {product.area && `, ${product.area}`}
           </span>
-          {product.shrunk && <span className="mt-0.5 block text-sm font-medium text-purple-300">Pack got smaller</span>}
+          {product.shrunk && <span className="mt-0.5 block text-sm font-medium text-small">Pack got smaller</span>}
         </span>
         <span className="shrink-0 text-right">
-          <span className="block font-bold tabular-nums text-white">{peso(product.sm?.price ?? product.srp)}</span>
-          {pieces > 1 && <span className="block text-sm text-slate-400">for {pieces} pcs</span>}
+          <span className="block font-bold tabular-nums text-ink">{peso(product.sm?.price ?? product.srp)}</span>
+          {pieces > 1 && <span className="block text-sm text-muted">for {pieces} pcs</span>}
           <span className={`block text-sm ${tone}`}>{text}</span>
         </span>
       </Link>
@@ -88,21 +88,21 @@ function NoResults({ query, products, filtered, onClear }) {
   const close = (ids || []).map((id) => products.find((p) => p.id === id)).filter(Boolean);
   return (
     <div className="py-8" role="status">
-      <p className="text-lg font-bold text-white">{query.trim() ? `Nothing matches "${query.trim()}"` : "Nothing matches these filters"}</p>
+      <p className="text-lg font-bold text-ink">{query.trim() ? `Nothing matches "${query.trim()}"` : "Nothing matches these filters"}</p>
       {close.length > 0 ? (
         <>
-          <p className="mt-1 text-slate-300">Did you mean one of these?</p>
-          <ul className="mt-3 border-t border-slate-800">
+          <p className="mt-1 text-soft">Did you mean one of these?</p>
+          <ul className="mt-3 border-t border-line">
             {close.map((p) => (
               <ProductRow key={p.id} product={p} />
             ))}
           </ul>
         </>
       ) : (
-        ids && <p className="mt-1 text-slate-300">Try a shorter name or just the brand.</p>
+        ids && <p className="mt-1 text-soft">Try a shorter name or just the brand.</p>
       )}
       {filtered && (
-        <button type="button" onClick={onClear} className={`mt-4 min-h-[44px] rounded-lg font-semibold text-emerald-300 underline underline-offset-4 ${focusRing}`}>
+        <button type="button" onClick={onClear} className={`mt-4 min-h-[44px] rounded-lg font-semibold text-good underline underline-offset-4 ${focusRing}`}>
           Clear the filters
         </button>
       )}
@@ -139,19 +139,26 @@ export default function BrowsePage() {
   );
 
   return (
-    <CustomerLayout>
+    <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">Find a product</h1>
+        <h1 className="text-3xl font-black tracking-tight text-ink sm:text-4xl">Find a product</h1>
         <Link
           to="/app/scan"
-          className={`flex min-h-[48px] items-center gap-2 rounded-xl bg-emerald-500 px-5 font-bold text-slate-950 hover:bg-emerald-400 ${focusRing}`}
+          className={`flex min-h-[48px] items-center gap-2 rounded-xl bg-brand px-5 font-bold text-on-brand hover:bg-brand-hover ${focusRing}`}
         >
           <Camera className="h-5 w-5" aria-hidden="true" /> Scan a price tag
         </Link>
       </div>
 
-      <div className="relative mt-5">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+      <p className="mt-2 text-soft">
+        Have a question?{" "}
+        <Link to="/app/ask" className={`inline-flex min-h-[44px] items-center rounded font-semibold text-good underline underline-offset-4 ${focusRing}`}>
+          Ask the shopping helper
+        </Link>
+      </p>
+
+      <div className="relative mt-3">
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" />
         <input
           type="search"
           value={query}
@@ -160,7 +167,7 @@ export default function BrowsePage() {
           aria-label="Search products"
           autoComplete="off"
           maxLength={100}
-          className="min-h-[52px] w-full rounded-xl border border-slate-700 bg-slate-900 pl-12 pr-4 text-lg text-white placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
+          className="min-h-[52px] w-full rounded-xl border border-edge bg-card pl-12 pr-4 text-lg text-ink placeholder:text-muted focus:border-good focus:outline-none focus:ring-2 focus:ring-good/30"
         />
       </div>
 
@@ -172,7 +179,7 @@ export default function BrowsePage() {
             aria-pressed={f === filter}
             onClick={() => set({ show: f.id === "all" ? "" : f.id })}
             className={`min-h-[44px] rounded-full border px-4 text-sm font-semibold transition ${focusRing} ${
-              f === filter ? "border-emerald-400 bg-emerald-400/10 text-emerald-300" : "border-slate-700 text-slate-300 hover:border-slate-500"
+              f === filter ? "border-good bg-tint text-good" : "border-edge text-soft hover:border-muted"
             }`}
           >
             {f.label}
@@ -182,7 +189,7 @@ export default function BrowsePage() {
           value={category}
           onChange={(e) => set({ category: e.target.value })}
           aria-label="Category"
-          className={`min-h-[44px] rounded-full border border-slate-700 bg-slate-950 px-4 text-sm font-semibold text-slate-300 ${focusRing}`}
+          className={`min-h-[44px] rounded-full border border-edge bg-page px-4 text-sm font-semibold text-soft ${focusRing}`}
         >
           <option value="">Every category</option>
           {categories.map((c) => (
@@ -202,10 +209,10 @@ export default function BrowsePage() {
         />
       ) : (
         <>
-          <p role="status" className="mt-6 text-sm text-slate-400">
+          <p role="status" className="mt-6 text-sm text-muted">
             {results.length} {results.length === 1 ? "product" : "products"}
           </p>
-          <ul className="mt-2 border-t border-slate-800">
+          <ul className="mt-2 border-t border-line">
             {results.slice(0, shown).map((p) => (
               <ProductRow key={p.id} product={p} />
             ))}
@@ -214,13 +221,13 @@ export default function BrowsePage() {
             <button
               type="button"
               onClick={() => setShown(shown + PAGE)}
-              className={`mt-6 min-h-[48px] w-full rounded-xl border border-slate-700 font-semibold text-slate-200 hover:border-slate-500 ${focusRing}`}
+              className={`mt-6 min-h-[48px] w-full rounded-xl border border-edge font-semibold text-ink hover:border-muted ${focusRing}`}
             >
               Show more
             </button>
           )}
         </>
       )}
-    </CustomerLayout>
+    </>
   );
 }

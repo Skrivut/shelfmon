@@ -3,12 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#020617" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="Check grocery prices against the DTI suggested retail price before you pay." />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <script>
+      // Runs before anything is drawn. Keep it the same as src/lib/look.js.
+      try {
+        if (localStorage.getItem("shelfmon-look") === "dark") {
+          document.documentElement.dataset.look = "dark";
+          document.querySelector('meta[name="theme-color"]').content = "#020617";
+        }
+      } catch {}
+    </script>
     <title>ShelfMon: Is this price fair?</title>
   </head>
-  <body class="bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30">
+  <body class="bg-page text-ink antialiased selection:bg-brand/30">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

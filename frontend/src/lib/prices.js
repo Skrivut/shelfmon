@@ -12,32 +12,32 @@ export const tooLow = (price, srp) => price < srp / 2;
 export function judge(text, srp) {
   const price = /^\d+(\.\d*)?$/.test(text.trim()) ? Number(text) : NaN;
   if (!(price > 0)) {
-    return { status: "unknown", title: "Enter a price", detail: "Type the price you see on the shelf.", tone: "text-slate-200" };
+    return { status: "unknown", title: "Enter a price", detail: "Type the price you see on the shelf.", tone: "text-ink" };
   }
   if (srp === null) {
     return {
       status: "unknown",
       title: "No DTI price to compare",
       detail: "DTI doesn't set a suggested price for this one, so we can't call it fair or overpriced.",
-      tone: "text-slate-200",
+      tone: "text-ink",
     };
   }
   const diff = Math.round((price - srp) * 100) / 100;
   if (diff > 0) {
-    return { status: "above", title: `${peso(diff)} above the suggested price`, detail: "You may want to check another brand or store first.", tone: "text-amber-300" };
+    return { status: "above", title: `${peso(diff)} above the suggested price`, detail: "You may want to check another brand or store first.", tone: "text-warn" };
   }
   if (tooLow(price, srp)) {
     return {
       status: "unknown",
       title: "That's unusually low",
       detail: `It's ${peso(-diff)} below the suggested price. Check the price, pack size and expiry date.`,
-      tone: "text-slate-200",
+      tone: "text-ink",
     };
   }
   return {
     status: "fair",
     title: "Fair price",
     detail: diff === 0 ? "It matches the suggested price." : `It's ${peso(-diff)} below the suggested price.`,
-    tone: "text-emerald-300",
+    tone: "text-good",
   };
 }

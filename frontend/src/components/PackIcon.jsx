@@ -331,7 +331,7 @@ export default function PackIcon({ pack, size = 48, className = "" }) {
   const { body, fill, details, mark: spot, markScale = 1 } = SHAPES[pack.shape];
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className={`shrink-0 ${className}`} style={{ color: pack.color }}>
-      <path d={body} fill={fill || pack.color} />
+      <path d={body} fill={fill || pack.color} stroke="var(--pack-edge)" />
       {typeof details === "function" ? details(pack.color, pack.mark) : details}
       {spot && pack.mark && <g transform={`translate(${spot[0]} ${spot[1]}) scale(${markScale})`}>{MARKS[pack.mark]}</g>}
     </svg>
@@ -343,7 +343,7 @@ export function ShrunkPack({ pack, ratio, size = 120 }) {
   return (
     <div aria-hidden="true" className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox="0 0 48 48" className="absolute inset-0">
-        <path d={SHAPES[pack.shape].body} fill="none" stroke="#d8b4fe" strokeWidth={60 / size} strokeDasharray={`${240 / size} ${150 / size}`} />
+        <path d={SHAPES[pack.shape].body} fill="none" stroke="rgb(var(--small))" strokeWidth={60 / size} strokeDasharray={`${240 / size} ${150 / size}`} />
       </svg>
       {/* Scaled from where the pack touches the shelf (46 of 48), so both stand on the same line. */}
       <div className="absolute inset-0" style={{ transform: `scale(${ratio})`, transformOrigin: "50% 95.83%" }}>

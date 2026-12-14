@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { api, token } from "../api";
-import CustomerLayout, { focusRing } from "../components/CustomerLayout";
+import { focusRing } from "../components/ui";
 
 const AccountContext = createContext(null);
 export const useAccount = () => useContext(AccountContext);
@@ -64,16 +64,16 @@ export function Private({ roles, children }) {
   if (user === null) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   if (!user) {
     return (
-      <CustomerLayout>
-        <div role={offline ? "alert" : "status"} className="py-16 text-center text-slate-300">
+      <>
+        <div role={offline ? "alert" : "status"} className="py-16 text-center text-soft">
           <p>{offline ? "We couldn't reach ShelfMon. Check your connection, then try again." : "Loading your account…"}</p>
           {offline && (
-            <button type="button" onClick={check} className={`mt-5 min-h-[48px] rounded-xl bg-emerald-500 px-6 font-bold text-slate-950 hover:bg-emerald-400 ${focusRing}`}>
+            <button type="button" onClick={check} className={`mt-5 min-h-[48px] rounded-xl bg-brand px-6 font-bold text-on-brand hover:bg-brand-hover ${focusRing}`}>
               Try again
             </button>
           )}
         </div>
-      </CustomerLayout>
+      </>
     );
   }
   if (roles && !roles.includes(user.role)) return <Navigate to="/account" replace />;

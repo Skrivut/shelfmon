@@ -66,5 +66,6 @@ export const api = {
   reviewScan: (id, decision, reason) => postJson(`/api/review/scans/${id}`, { decision, reason }),
   getUsers: () => request("/api/admin/users"),
   changeUser: (id, change) => postJson(`/api/admin/users/${id}`, change),
+  askHelper: (text) => postJson("/api/helper", { text }),
   getTrainingReport: () => request("/api/ml/training-report"),
 };

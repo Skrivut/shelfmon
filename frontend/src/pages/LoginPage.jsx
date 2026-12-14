@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import CustomerLayout, { focusRing } from "../components/CustomerLayout";
+import { focusRing } from "../components/ui";
 import Field from "../components/Field";
 import { canReview, useAccount } from "../lib/account";
 
@@ -52,57 +52,55 @@ export default function LoginPage({ signingUp = false }) {
   };
 
   return (
-    <CustomerLayout>
-      <div className="mx-auto max-w-md">
-        <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">{signingUp ? "Create an account" : "Log in"}</h1>
-        <p className="mt-3 leading-relaxed text-slate-300">
-          {signingUp
-            ? "See all the prices you've scanned, and whether they were approved."
-            : "Customers, store owners and admins all log in here."}
+    <div className="max-w-md">
+      <h1 className="text-3xl font-black tracking-tight text-ink sm:text-4xl">{signingUp ? "Create an account" : "Log in"}</h1>
+      <p className="mt-3 leading-relaxed text-soft">
+        {signingUp
+          ? "See all the prices you've scanned, and whether they were approved."
+          : "Customers, store owners and admins all log in here."}
+      </p>
+      <form onSubmit={submit} noValidate className="mt-6 space-y-5">
+        {signingUp && <Field {...field("name")} label="Name" autoComplete="name" maxLength={60} />}
+        <Field {...field("email")} label="Email" type="email" autoComplete="email" maxLength={254} />
+        <div>
+          <Field
+            {...field("password")}
+            label="Password"
+            type={showing ? "text" : "password"}
+            autoComplete={signingUp ? "new-password" : "current-password"}
+            maxLength={128}
+            hint={signingUp ? "At least 8 characters. Don't reuse one from another site." : undefined}
+          />
+          <label className="mt-1 flex min-h-[44px] w-fit cursor-pointer items-center gap-2.5 text-soft">
+            <input type="checkbox" checked={showing} onChange={(e) => setShowing(e.target.checked)} className="h-5 w-5 accent-brand" />
+            Show password
+          </label>
+        </div>
+        {errors.form && <p role="alert" className="rounded-xl border border-line bg-card p-4 text-bad">{errors.form}</p>}
+        <button
+          type="submit"
+          disabled={busy}
+          className={`min-h-[52px] w-full rounded-xl bg-brand px-5 font-bold text-on-brand hover:bg-brand-hover disabled:opacity-50 ${focusRing}`}
+        >
+          {busy ? "One moment…" : signingUp ? "Create account" : "Log in"}
+        </button>
+      </form>
+      {signingUp && (
+        <p className="mt-4 text-sm leading-relaxed text-muted">
+          We keep your name and email for your account. Admins can see them next to your scans. Other shoppers and stores can't.
         </p>
-        <form onSubmit={submit} noValidate className="mt-6 space-y-5">
-          {signingUp && <Field {...field("name")} label="Name" autoComplete="name" maxLength={60} />}
-          <Field {...field("email")} label="Email" type="email" autoComplete="email" maxLength={254} />
-          <div>
-            <Field
-              {...field("password")}
-              label="Password"
-              type={showing ? "text" : "password"}
-              autoComplete={signingUp ? "new-password" : "current-password"}
-              maxLength={128}
-              hint={signingUp ? "At least 8 characters. Don't reuse one from another site." : undefined}
-            />
-            <label className="mt-1 flex min-h-[44px] w-fit cursor-pointer items-center gap-2.5 text-slate-300">
-              <input type="checkbox" checked={showing} onChange={(e) => setShowing(e.target.checked)} className="h-5 w-5 accent-emerald-500" />
-              Show password
-            </label>
-          </div>
-          {errors.form && <p role="alert" className="rounded-xl bg-slate-900 p-4 text-rose-300">{errors.form}</p>}
-          <button
-            type="submit"
-            disabled={busy}
-            className={`min-h-[52px] w-full rounded-xl bg-emerald-500 px-5 font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 ${focusRing}`}
-          >
-            {busy ? "One moment…" : signingUp ? "Create account" : "Log in"}
-          </button>
-        </form>
-        {signingUp && (
-          <p className="mt-4 text-sm leading-relaxed text-slate-400">
-            We keep your name and email for your account. Admins can see them next to your scans. Other shoppers and stores can't.
-          </p>
-        )}
-        <p className="mt-6 text-slate-300">
-          {signingUp ? "Already have an account? " : "New here? "}
-          <Link
-            to={signingUp ? "/login" : "/signup"}
-            state={state}
-            className={`inline-flex min-h-[44px] items-center rounded-lg font-semibold text-emerald-300 underline underline-offset-4 ${focusRing}`}
-          >
-            {signingUp ? "Log in" : "Create an account"}
-          </Link>
-        </p>
-        <p className="text-slate-400">You can also <Link to="/app/scan" className={`rounded text-slate-200 underline underline-offset-4 hover:text-white ${focusRing}`}>scan without an account</Link>.</p>
-      </div>
-    </CustomerLayout>
+      )}
+      <p className="mt-6 text-soft">
+        {signingUp ? "Already have an account? " : "New here? "}
+        <Link
+          to={signingUp ? "/login" : "/signup"}
+          state={state}
+          className={`inline-flex min-h-[44px] items-center rounded-lg font-semibold text-good underline underline-offset-4 ${focusRing}`}
+        >
+          {signingUp ? "Log in" : "Create an account"}
+        </Link>
+      </p>
+      <p className="text-muted">You can also <Link to="/app/scan" className={`rounded text-ink underline underline-offset-4 hover:text-good ${focusRing}`}>scan without an account</Link>.</p>
+    </div>
   );
 }

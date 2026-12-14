@@ -1,0 +1,47 @@
+topic,question
+price,how much would a can of Argentina be
+price,whats the going rate for Safeguard
+price,presyo ng Milo please
+check_price,"the shop wants 60 pesos for Safeguard 119g, fair?"
+check_price,is 15 too high for Lucky Me pancit canton
+check_price,"they're selling Argentina for ₱45, should I get it"
+cheapest,which sardines cost the least
+cheapest,I need the most budget friendly soap
+cheapest,unsay pinakabarato nga gatas
+smaller,has Safeguard been shrinking
+smaller,tell me which products now have smaller packs
+price_change,was Argentina cheaper in 2022
+price_change,how has the Safeguard price changed over the years
+how_to_scan,show me how to use the camera to check a tag
+how_to_scan,what are the steps to scan
+scan_problem,"the photo didn't work, it can't read anything"
+scan_problem,it gave me the wrong product name
+about_app,what's this site about
+about_app,is this app free to use
+about_srp,what do the letters SRP mean
+about_srp,are shops forced to follow SRP
+no_dti_price,why is there no suggested price for this snack
+fair_rule,how do you figure out whether something is overpriced
+fair_rule,which algorithm detects weird prices
+accounts,is it okay to use this without an account
+accounts,how can I make an account
+my_scans,has anybody approved my scan
+my_scans,where do I find the things I scanned before
+store_owner,"I have a shop, can I get an owner account"
+privacy,will you keep the photo I take
+privacy,can others find out it was me
+data_source,how did you collect these prices
+data_source,are these prices up to date
+stores,does it work at Gaisano
+stores,which shops can I choose
+product_missing,the thing I searched for isn't there
+report_store,where do I complain about overpriced goods
+about_helper,are you human or a machine
+about_helper,is this using chatgpt
+help,what kind of things can you answer
+greeting,hi there
+thanks,ok thank you po
+off_topic,who won the game last night
+off_topic,give me a recipe using corned beef
+off_topic,whats 12 times 8
+off_topic,can you write my thesis

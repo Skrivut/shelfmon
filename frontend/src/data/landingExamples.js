@@ -41,7 +41,7 @@ export const CHECK_PRODUCTS = [
 ];
 
 export const SHRINK_EXAMPLES = [
-  { name: "Safeguard Pure White", unit: "g", before: { size: 130, srp: 49 }, after: { size: 119, srp: 49 } },
-  { name: "Angel Filled Milk", unit: "mL", before: { size: 410, srp: 44 }, after: { size: 370, srp: 48 } },
-  { name: "Nescafe Original 3-in-1", unit: "g", before: { size: 28, srp: 7.25 }, after: { size: 20, srp: 7.75 } },
+  { id: "DTI221", name: "Safeguard Pure White", category: "Toilet soap", unit: "g", before: { size: 130, srp: 49 }, after: { size: 119, srp: 49 } },
+  { id: "DTI115", name: "Angel Filled Milk", category: "Evaporated milk", unit: "mL", before: { size: 410, srp: 44 }, after: { size: 370, srp: 48 } },
+  { id: "DTI075", name: "Nescafe Original 3-in-1", category: "Coffee 3-in-1", unit: "g", before: { size: 28, srp: 7.25 }, after: { size: 20, srp: 7.75 } },
 ];

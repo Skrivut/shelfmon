@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from "react";
 import { CircleCheck, TriangleAlert } from "lucide-react";
 import { api } from "../api";
-import CustomerLayout, { focusRing } from "../components/CustomerLayout";
+import { REVIEWED } from "../components/AppShell";
+import { focusRing } from "../components/ui";
 import LoadNotice from "../components/LoadNotice";
 import { useAccount } from "../lib/account";
 import { useLoad } from "../lib/load";
@@ -9,21 +10,21 @@ import { peso } from "../lib/prices";
 import { REASONS, SOURCES, packText, shortDate } from "../lib/reviews";
 
 const button = `min-h-[48px] rounded-xl px-5 font-bold disabled:opacity-50 ${focusRing}`;
-const yes = `${button} bg-emerald-500 text-slate-950 hover:bg-emerald-400`;
-const no = `${button} border border-slate-700 text-slate-200 hover:border-slate-500`;
+const yes = `${button} bg-brand text-on-brand hover:bg-brand-hover`;
+const no = `${button} border border-edge text-ink hover:border-muted`;
 
 /** How the price compares with DTI's, in words. */
 function comparison(scan) {
   const each = scan.price / scan.pieces;
   switch (scan.status) {
     case "above_srp":
-      return { tone: "text-amber-300", text: `${peso(each - scan.srp)} above DTI's ${peso(scan.srp)}` };
+      return { tone: "text-warn", text: `${peso(each - scan.srp)} above DTI's ${peso(scan.srp)}` };
     case "within_srp":
-      return { tone: "text-slate-300", text: each < scan.srp ? `${peso(scan.srp - each)} below DTI's ${peso(scan.srp)}` : `Same as DTI's ${peso(scan.srp)}` };
+      return { tone: "text-soft", text: each < scan.srp ? `${peso(scan.srp - each)} below DTI's ${peso(scan.srp)}` : `Same as DTI's ${peso(scan.srp)}` };
     case "size_mismatch":
-      return { tone: "text-slate-300", text: "DTI's price is for another size" };
+      return { tone: "text-soft", text: "DTI's price is for another size" };
     default:
-      return { tone: "text-slate-300", text: "No DTI price" };
+      return { tone: "text-soft", text: "No DTI price" };
   }
 }
 
@@ -39,9 +40,9 @@ function warnings(scan, isAdmin) {
 }
 
 function outcome(scan, isAdmin) {
-  if (scan.review === "approved") return { tone: "text-emerald-300", text: "Approved" };
-  if (scan.review === "rejected") return { tone: "text-rose-300", text: `Rejected${isAdmin && scan.reason ? `: ${REASONS[scan.reason].toLowerCase()}` : ""}` };
-  return { tone: "text-slate-300", text: `You said it's ${scan.owner_says}. An admin will decide.` };
+  if (scan.review === "approved") return { tone: "text-good", text: "Approved" };
+  if (scan.review === "rejected") return { tone: "text-bad", text: `Rejected${isAdmin && scan.reason ? `: ${REASONS[scan.reason].toLowerCase()}` : ""}` };
+  return { tone: "text-soft", text: `You said it's ${scan.owner_says}. An admin will decide.` };
 }
 
 function ScanCard({ scan, isAdmin, done, onDecided }) {
@@ -65,19 +66,19 @@ function ScanCard({ scan, isAdmin, done, onDecided }) {
   };
 
   return (
-    <li className="rounded-2xl bg-slate-900 p-5">
+    <li className="rounded-2xl border border-line bg-card p-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="break-words text-lg font-bold leading-snug text-white">{scan.product_name}</h2>
-          <p className="text-slate-400">{packText(scan) || "Size not given"}</p>
+          <h2 className="break-words text-lg font-bold leading-snug text-ink">{scan.product_name}</h2>
+          <p className="text-muted">{packText(scan) || "Size not given"}</p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="text-2xl font-black tabular-nums text-white">{peso(scan.price)}</p>
-          {scan.pieces > 1 && <p className="text-sm tabular-nums text-slate-400">{peso(scan.price / scan.pieces)} each</p>}
+          <p className="text-2xl font-black tabular-nums text-ink">{peso(scan.price)}</p>
+          {scan.pieces > 1 && <p className="text-sm tabular-nums text-muted">{peso(scan.price / scan.pieces)} each</p>}
         </div>
       </div>
       <p className={`mt-1 font-semibold tabular-nums ${tone}`}>{text}</p>
-      <p className="mt-3 break-words text-sm leading-relaxed text-slate-400">
+      <p className="mt-3 break-words text-sm leading-relaxed text-muted">
         {scan.seen === "online" ? "Online: " : ""}{scan.store}, {shortDate(scan.created_at)}. {SOURCES[scan.source]}
         {isAdmin && ` by ${scan.shopper || "a guest"}`}.
         {isAdmin && scan.owner_says === "right" && " The store says it's right."}
@@ -85,7 +86,7 @@ function ScanCard({ scan, isAdmin, done, onDecided }) {
       {!done && notes.length > 0 && (
         <ul className="mt-3 space-y-1.5">
           {notes.map((note) => (
-            <li key={note} className="flex items-start gap-2 text-sm leading-relaxed text-amber-200">
+            <li key={note} className="flex items-start gap-2 text-sm leading-relaxed text-warn">
               <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {note}
             </li>
           ))}
@@ -98,15 +99,15 @@ function ScanCard({ scan, isAdmin, done, onDecided }) {
           {isAdmin && <button type="button" disabled={busy} onClick={() => decide("undo")} className={no}>Undo</button>}
         </div>
       ) : scan.mine && !isAdmin ? (
-        <p className="mt-4 text-slate-300">You scanned this one, so an admin will check it.</p>
+        <p className="mt-4 text-soft">You scanned this one, so an admin will check it.</p>
       ) : asking ? (
         <fieldset disabled={busy} className="mt-4">
-          <legend className="font-semibold text-white">What's wrong with it?</legend>
+          <legend className="font-semibold text-ink">What's wrong with it?</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {Object.entries(REASONS).map(([key, label]) => (
               <button key={key} type="button" onClick={() => decide(isAdmin ? "reject" : "wrong", key)} className={no}>{label}</button>
             ))}
-            <button type="button" onClick={() => setAsking(false)} className={`min-h-[44px] font-semibold text-slate-300 underline underline-offset-4 sm:col-span-2 ${focusRing}`}>Cancel</button>
+            <button type="button" onClick={() => setAsking(false)} className={`min-h-[44px] font-semibold text-soft underline underline-offset-4 sm:col-span-2 ${focusRing}`}>Cancel</button>
           </div>
         </fieldset>
       ) : (
@@ -115,7 +116,7 @@ function ScanCard({ scan, isAdmin, done, onDecided }) {
           <button type="button" disabled={busy} onClick={() => setAsking(true)} className={no}>{isAdmin ? "Reject" : "It's wrong"}</button>
         </div>
       )}
-      {problem && <p role="alert" className="mt-3 text-rose-300">{problem}</p>}
+      {problem && <p role="alert" className="mt-3 text-bad">{problem}</p>}
     </li>
   );
 }
@@ -130,51 +131,50 @@ export default function ReviewPage() {
   const decided = (scan, decision) => {
     const words = { approve: "approved", right: "marked as right", reject: "rejected", wrong: "marked as wrong", undo: "moved back to waiting" };
     setMessage(`${scan.product_name} ${words[decision]}.`);
+    window.dispatchEvent(new Event(REVIEWED));
     reload();
   };
 
   return (
-    <CustomerLayout>
-      <div className="mx-auto max-w-2xl">
-        <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">Review prices</h1>
-        <p className="mt-3 leading-relaxed text-slate-300">
-          {isAdmin
-            ? "Only approved shelf prices are shown to shoppers."
-            : `Prices shoppers saw at ${user.store}. Tell us if they're right. If you say one is wrong, an admin will check it.`}
-        </p>
-        <div role="group" aria-label="Show" className="mt-6 grid grid-cols-2 rounded-xl bg-slate-900 p-1">
-          {[[false, "Waiting"], [true, "Done"]].map(([value, label]) => (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={done === value}
-              onClick={() => {
-                setMessage("");
-                setDone(value);
-              }}
-              className={`min-h-[44px] rounded-lg font-semibold ${done === value ? "bg-slate-700 text-white" : "text-slate-300 hover:text-white"} ${focusRing}`}
-            >
-              {label}{!value && data && ` (${data.waiting})`}
-            </button>
-          ))}
-        </div>
-        <p role="status" className={message ? "mt-4 text-emerald-300" : "sr-only"}>{message}</p>
-        {error || !data ? (
-          <LoadNotice error={error} onRetry={reload} />
-        ) : data.scans.length ? (
-          <ul className="mt-5 space-y-4">
-            {data.scans.map((scan) => (
-              <ScanCard key={`${scan.id}-${done}`} scan={scan} isAdmin={isAdmin} done={done} onDecided={decided} />
-            ))}
-          </ul>
-        ) : (
-          <div className="py-14 text-center">
-            {!done && <CircleCheck className="mx-auto h-10 w-10 text-emerald-400" aria-hidden="true" />}
-            <p className="mt-3 text-lg font-bold text-white">{done ? "Nothing here yet" : "All caught up"}</p>
-            <p className="mt-1 text-slate-300">{done ? "Prices you've reviewed will show up here." : "New prices will show up here when shoppers scan them."}</p>
-          </div>
-        )}
+    <div className="max-w-2xl">
+      <h1 className="text-3xl font-black tracking-tight text-ink sm:text-4xl">Review prices</h1>
+      <p className="mt-3 leading-relaxed text-soft">
+        {isAdmin
+          ? "Only approved shelf prices are shown to shoppers."
+          : `Prices shoppers saw at ${user.store}. Tell us if they're right. If you say one is wrong, an admin will check it.`}
+      </p>
+      <div role="group" aria-label="Show" className="mt-6 grid grid-cols-2 rounded-xl border border-line bg-card p-1">
+        {[[false, "Waiting"], [true, "Done"]].map(([value, label]) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={done === value}
+            onClick={() => {
+              setMessage("");
+              setDone(value);
+            }}
+            className={`min-h-[44px] rounded-lg font-semibold ${done === value ? "bg-raised text-ink" : "text-soft hover:text-ink"} ${focusRing}`}
+          >
+            {label}{!value && data && ` (${data.waiting})`}
+          </button>
+        ))}
       </div>
-    </CustomerLayout>
+      <p role="status" className={message ? "mt-4 text-good" : "sr-only"}>{message}</p>
+      {error || !data ? (
+        <LoadNotice error={error} onRetry={reload} />
+      ) : data.scans.length ? (
+        <ul className="mt-5 space-y-4">
+          {data.scans.map((scan) => (
+            <ScanCard key={`${scan.id}-${done}`} scan={scan} isAdmin={isAdmin} done={done} onDecided={decided} />
+          ))}
+        </ul>
+      ) : (
+        <div className="py-14 text-center">
+          {!done && <CircleCheck className="mx-auto h-10 w-10 text-good" aria-hidden="true" />}
+          <p className="mt-3 text-lg font-bold text-ink">{done ? "Nothing here yet" : "All caught up"}</p>
+          <p className="mt-1 text-soft">{done ? "Prices you've reviewed will show up here." : "New prices will show up here when shoppers scan them."}</p>
+        </div>
+      )}
+    </div>
   );
 }

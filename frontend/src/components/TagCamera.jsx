@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { focusRing } from "./CustomerLayout";
+import { focusRing } from "./ui";
 
 // The part of the camera view inside the guide frame. Only this area is read.
 const FRAME = { left: 0.06, top: 0.16, width: 0.88, height: 0.68 };
@@ -61,17 +61,17 @@ export default function TagCamera({ onCapture, onCancel, onFail }) {
           style={{ left: `${FRAME.left * 100}%`, top: `${FRAME.top * 100}%`, width: `${FRAME.width * 100}%`, height: `${FRAME.height * 100}%` }}
         />
       </div>
-      <p className="mt-3 text-center text-slate-300">Fit the price tag or product inside the frame and hold still.</p>
+      <p className="mt-3 text-center text-soft">Fit the price tag or product inside the frame and hold still.</p>
       <div className="mt-4 flex gap-3">
         <button
           type="button"
           onClick={capture}
           disabled={!ready}
-          className={`min-h-[52px] flex-1 rounded-xl bg-emerald-500 font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 ${focusRing}`}
+          className={`min-h-[52px] flex-1 rounded-xl bg-brand font-bold text-on-brand hover:bg-brand-hover disabled:opacity-50 ${focusRing}`}
         >
           {ready ? "Take the photo" : "Opening the camera…"}
         </button>
-        <button type="button" onClick={onCancel} className={`min-h-[52px] rounded-xl border border-slate-700 px-5 font-semibold text-slate-200 hover:border-slate-500 ${focusRing}`}>
+        <button type="button" onClick={onCancel} className={`min-h-[52px] rounded-xl border border-edge px-5 font-semibold text-ink hover:border-muted ${focusRing}`}>
           Cancel
         </button>
       </div>

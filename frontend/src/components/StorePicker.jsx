@@ -40,20 +40,20 @@ export default function StorePicker({ stores, value, onChange, error, hint }) {
   return (
     <div className="space-y-4">
       <div>
-        <label htmlFor="store" className="text-sm font-semibold text-slate-300">Store</label>
+        <label htmlFor="store" className="text-sm font-semibold text-soft">Store</label>
         <select
           id="store"
           value={other ? OTHER : listed || value}
           onChange={(e) => pick(e.target.value)}
           aria-invalid={Boolean(error) && !other}
           aria-describedby={note ? "store-note" : undefined}
-          className={`${fieldStyle} ${error && !other ? "border-rose-400" : "border-slate-700"}`}
+          className={`${fieldStyle} ${error && !other ? "border-bad" : "border-edge"}`}
         >
           <option value="" disabled>Choose a store</option>
           {options.map((store) => <option key={store} value={store}>{store}</option>)}
           <option value={OTHER}>Another store…</option>
         </select>
-        {note && <p id="store-note" className={`mt-1 text-sm ${error && !other ? "text-rose-300" : "text-slate-400"}`}>{note}</p>}
+        {note && <p id="store-note" className={`mt-1 text-sm ${error && !other ? "text-bad" : "text-muted"}`}>{note}</p>}
       </div>
       {other && (
         <div className="grid gap-4 sm:grid-cols-2">

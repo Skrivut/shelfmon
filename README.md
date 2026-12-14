@@ -27,11 +27,22 @@ A scanned price is only shown to other shoppers after it's approved. A store own
 | Did the pack shrink? | Rule: 3% to 30% smaller than before | `backend/services/catalog.py` |
 | Is the price odd? | Isolation Forest, Z-score and IQR | `backend/ml/anomaly_detector.py` |
 
+| What is the shopper asking? | TF-IDF and logistic regression, trained on our own example questions | `backend/ml/helper_model.py` |
+
 No generative AI is used.
 
 We also trained a model (Random Forest and Ridge) to estimate a product's price. On products it hadn't seen, its typical error was 15.9%, while a simple category average got 12.7%. The app doesn't use it. The results are on the `/model` page.
 
 Approved shelf scans are added each time it's trained again (`python -m ml.train_model` in the backend folder, with `--online` to use the live website's scans). All scans of one pack count once, at their middle price, and scans never score the model.
+
+## Shopping helper
+
+The helper (`/app/ask`) picks a topic, then answers from the price data or from an answer we wrote. It never writes its own answers, and questions aren't saved. To teach it more:
+
+1. Add questions to `backend/data/helper_questions.csv`. For a new topic, add at least 5 questions, then write its answer in `backend/data/helper_answers.csv`.
+2. In the backend folder, run `python -m ml.train_helper`. It finds mistakes in the files and shows the test scores.
+
+The running app learns the changes when the files are saved. Don't copy questions from `helper_test_questions.csv`, because they're only for the final test.
 
 ## Data
 
@@ -78,7 +89,7 @@ This also resets the password of an existing account and makes it an admin. Stor
 
 ```powershell
 cd backend
-python -m unittest test_accounts test_scans test_catalog test_price_check test_training
+python -m unittest test_accounts test_scans test_catalog test_price_check test_training test_helper
 ```
 
 ## Put it online

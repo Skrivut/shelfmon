@@ -1,0 +1,20 @@
+topic,answer,button,link
+how_to_scan,"Tap Scan a price tag, then open the camera or choose a photo. Check the product, price and size, choose the store, then tap Check this price. You can also type the price instead.",Scan a price tag,/app/scan
+scan_problem,"Move closer so the tag fills the photo, avoid glare and blur, and show only one product. Always check the details before you continue. If it still doesn't work, choose Type it instead on the Scan page.",Open the Scan page,/app/scan
+about_app,"ShelfMon is short for Shelf Monitor. It helps shoppers check if a grocery price is fair before they pay, and shows when a pack got smaller. It's a free student project and isn't affiliated with DTI or SM Markets.",,
+about_srp,"SRP means suggested retail price. It's the price DTI suggests for some basic goods. It's a guide, so a higher price isn't automatically illegal. ShelfMon only shows you the difference.",,
+no_dti_price,"DTI only suggests prices for some basic goods, and only for certain brands and pack sizes. If there's no DTI price for the same size, we say so instead of guessing.",,
+fair_rule,"A price is fair if it's at or below DTI's suggested price for the same pack size. We also compare it with known prices to catch ones that look unusual. A person reviews each scan before other shoppers can see its price.",,
+accounts,"You don't need an account to scan, search or ask questions. With a free account, you can also see your past scans and if each one was approved.",Create an account,/signup
+my_scans,"Every scan waits for a store owner or admin to review it. If you were logged in when you scanned, you can see the result in Your scans. Other shoppers only see approved shelf prices.",See my scans,/account
+store_owner,"Create a customer account first, then ask the ShelfMon admin to make you a store owner. Store owners say if prices scanned at their own store are right or wrong. They can't reject a price, only an admin can.",Create an account,/signup
+privacy,"Your photo stays on your device. We save the product, price, size and store from your scan. Other shoppers never see who scanned a price. Your questions to this helper aren't saved.",,
+data_source,"The suggested prices come from DTI's published price lists, from 2022 to May 2026. The SM prices were copied by hand from SM Markets online, so they may have changed since then. Other shelf prices come from approved scans.",Search products,/app
+stores,"You can scan at any store. Choose one from the list, or choose Another store and type its name. Our online prices come from SM Markets.",Scan a price tag,/app/scan
+product_missing,"Try searching with a shorter name or just the brand. If it's not listed, you can still scan it and add its name on the Scan page. There may be no price to compare it with yet.",Search products,/app
+report_store,"ShelfMon can't file a complaint for you. Keep your receipt and a photo of the price tag, then contact DTI. A price above the suggested price isn't automatically illegal.",,
+about_helper,"I'm the ShelfMon helper, not a person. I was trained on example questions to work out what you're asking, then I answer using our price data or an answer written by the team. I don't use generative AI, so I can't chat about everything.",,
+help,"I can look up a price, check if a price is fair, find the cheapest option, and tell you which packs got smaller. I can also explain how ShelfMon works.",,
+greeting,"Hi! Ask me about a grocery price, or try one of these questions.",,
+thanks,"You're welcome! Happy shopping.",,
+off_topic,"I can only help with grocery prices and using ShelfMon. Try one of these questions.",,

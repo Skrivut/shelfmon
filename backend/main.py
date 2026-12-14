@@ -17,6 +17,7 @@ import database
 from account_routes import optional_user, router
 from services.accounts import AccountError
 from services.catalog import load_catalog, suggest
+from services.helper import answer
 from services.scans import check_scan, save_scan
 from services.tag_reader import read_tag
 
@@ -120,6 +121,18 @@ def add_scan(scan: Scan, user: Annotated[dict[str, Any] | None, Depends(optional
     if saved:
         save_scan(data, result, user["id"] if user else None)
     return result | {"saved": saved}
+
+
+class HelperQuestion(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    text: str = Field(min_length=1, max_length=200)
+
+
+@app.post("/api/helper")
+def ask_helper(question: HelperQuestion) -> dict[str, Any]:
+    """Answer a shopper's question from our own data. Questions aren't saved."""
+    return answer(question.text)
 
 
 @app.get("/api/ml/training-report")

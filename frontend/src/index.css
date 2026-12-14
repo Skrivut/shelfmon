@@ -1,3 +1,70 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Every color has a light and a dark version. tailwind.config.js gives them their names. */
+:root {
+  color-scheme: light;
+  --page: 244 247 245;
+  --card: 255 255 255;
+  --raised: 230 238 233;
+  --ink: 16 33 27;
+  --soft: 61 82 73;
+  --muted: 82 102 93;
+  --line: 215 225 219;
+  --edge: 125 145 135;
+  --brand: 4 120 87;
+  --brand-hover: 6 95 70;
+  --on-brand: 255 255 255;
+  --good: 4 112 81;
+  --tint: 220 243 232;
+  --warn: 146 81 10;
+  --bad: 190 18 60;
+  --small: 109 63 192;
+  --small-fill: 139 92 246;
+  --gone: 148 163 155;
+  --shelf: 100 116 108;
+  --logo-shelf: 148 163 184;
+  --pack-edge: rgba(15, 23, 42, 0.22);
+}
+
+[data-look="dark"] {
+  color-scheme: dark;
+  --page: 2 6 23;
+  --card: 15 23 42;
+  --raised: 30 41 59;
+  --ink: 241 245 249;
+  --soft: 203 213 225;
+  --muted: 148 163 184;
+  --line: 30 41 59;
+  --edge: 88 103 126;
+  --brand: 16 185 129;
+  --brand-hover: 52 211 153;
+  --on-brand: 2 6 23;
+  --good: 110 231 183;
+  --tint: 13 58 48;
+  --warn: 252 211 77;
+  --bad: 253 164 175;
+  --small: 216 180 254;
+  --small-fill: 168 85 247;
+  --gone: 71 85 105;
+  --shelf: 51 65 85;
+  --logo-shelf: 226 232 240;
+  --pack-edge: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] {
+    animation: slide-in 0.18s ease-out;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* The page behind the open menu shouldn't scroll. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}

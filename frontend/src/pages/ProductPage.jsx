@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { api } from "../api";
-import CustomerLayout, { CatalogNotice, focusRing } from "../components/CustomerLayout";
+import { CatalogNotice, focusRing } from "../components/ui";
 import PriceChecker from "../components/PriceChecker";
 import { ShrunkPack } from "../components/PackIcon";
 import { useCatalog } from "../lib/catalog";
@@ -12,8 +12,8 @@ import { packText, shortDate } from "../lib/reviews";
 
 function Section({ title, children }) {
   return (
-    <section className="border-t border-slate-800 py-6">
-      <h2 className="text-lg font-bold text-white">{title}</h2>
+    <section className="border-t border-line py-6">
+      <h2 className="text-lg font-bold text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -22,8 +22,8 @@ function Section({ title, children }) {
 function Fact({ label, children }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-1.5">
-      <dt className="text-slate-400">{label}</dt>
-      <dd className="text-right font-semibold tabular-nums text-white">{children}</dd>
+      <dt className="text-muted">{label}</dt>
+      <dd className="text-right font-semibold tabular-nums text-ink">{children}</dd>
     </div>
   );
 }
@@ -33,7 +33,7 @@ function StorePrice({ product }) {
   if (!sm) {
     return (
       <Section title="Store price">
-        <p className="mt-2 leading-relaxed text-slate-300">
+        <p className="mt-2 leading-relaxed text-soft">
           We don't have an SM price for this yet. Type the price you see on the shelf to check it.
         </p>
       </Section>
@@ -53,7 +53,7 @@ function StorePrice({ product }) {
         )}
       </dl>
       {status === "size_mismatch" && (
-        <p className="mt-2 leading-relaxed text-slate-300">
+        <p className="mt-2 leading-relaxed text-soft">
           DTI's price is for {product.size}
           {sm.size && `, but SM sells ${sm.size}`}. We don't compare different sizes.
         </p>
@@ -79,8 +79,8 @@ function ShopperPrices({ id }) {
       <ul className="mt-2">
         {prices.map((p) => (
           <li key={p.store} className="flex items-baseline justify-between gap-4 py-1.5">
-            <span className="min-w-0 break-words text-slate-400">{[p.store, packText(p), shortDate(p.created_at)].filter(Boolean).join(", ")}</span>
-            <span className="shrink-0 font-semibold tabular-nums text-white">{peso(p.price)}</span>
+            <span className="min-w-0 break-words text-muted">{[p.store, packText(p), shortDate(p.created_at)].filter(Boolean).join(", ")}</span>
+            <span className="shrink-0 font-semibold tabular-nums text-ink">{peso(p.price)}</span>
           </li>
         ))}
       </ul>
@@ -94,19 +94,19 @@ function SmallerPack({ product }) {
     <Section title="This pack got smaller">
       <div className="mt-2 flex items-center gap-4">
         <div className="min-w-0 flex-1">
-          <p className="leading-relaxed text-slate-300">
+          <p className="leading-relaxed text-soft">
             You get {less}% less, and each {after.size.endsWith("g") ? "gram" : "mL"} costs{" "}
-            <span className="font-semibold text-purple-300">{increase}% more</span>.
+            <span className="font-semibold text-small">{increase}% more</span>.
           </p>
           <dl className="mt-4 space-y-3 text-sm tabular-nums">
             {[
-              [before, "bg-slate-600"],
-              [after, "bg-purple-500"],
+              [before, "bg-gone"],
+              [after, "bg-small-fill"],
             ].map(([pack, color]) => (
               <div key={pack.list}>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-400">{monthYear(pack.list)}</dt>
-                  <dd className="text-slate-200">
+                  <dt className="text-muted">{monthYear(pack.list)}</dt>
+                  <dd className="text-ink">
                     {pack.size}, {peso(pack.srp)}
                   </dd>
                 </div>
@@ -117,7 +117,7 @@ function SmallerPack({ product }) {
         </div>
         <ShrunkPack pack={packFor(product)} ratio={after.size_value / before.size_value} size={84} />
       </div>
-      <p className="mt-3 text-sm text-slate-400">Sizes and suggested prices are from DTI's lists.</p>
+      <p className="mt-3 text-sm text-muted">Sizes and suggested prices are from DTI's lists.</p>
     </Section>
   );
 }
@@ -135,11 +135,11 @@ function History({ rows }) {
             .reverse()
             .map((row) => (
               <tr key={row.list}>
-                <td className="py-1.5 text-slate-400">{monthYear(row.list)}</td>
-                <td className="py-1.5 text-right text-sm text-slate-400">
+                <td className="py-1.5 text-muted">{monthYear(row.list)}</td>
+                <td className="py-1.5 text-right text-sm text-muted">
                   {row.change === null ? "" : row.change === 0 ? "No change" : `${row.change > 0 ? "Up" : "Down"} ${peso(Math.abs(row.change))}`}
                 </td>
-                <td className="w-24 py-1.5 text-right font-semibold text-white">{peso(row.srp)}</td>
+                <td className="w-24 py-1.5 text-right font-semibold text-ink">{peso(row.srp)}</td>
               </tr>
             ))}
         </tbody>
@@ -160,23 +160,23 @@ function Similar({ product, products }) {
   const label = unit === "g" ? "g" : "mL";
   return (
     <Section title={`Cheapest ${product.category.toLowerCase()} per 100${label}`}>
-      <p className="mt-1 text-sm leading-relaxed text-slate-300">
+      <p className="mt-1 text-sm leading-relaxed text-soft">
         This one is {peso(product.per_100.price)} per 100{label}, number {rank + 1} of {rows.length} from the cheapest.
       </p>
-      <ul className="mt-3 divide-y divide-slate-800">
+      <ul className="mt-3 divide-y divide-line">
         {others.map((p) => (
           <li key={p.id}>
             <Link
               to={`/app/product/${p.id}`}
-              className={`flex min-h-[52px] items-center justify-between gap-4 rounded-lg py-2 hover:bg-slate-900 ${focusRing}`}
+              className={`flex min-h-[52px] items-center justify-between gap-4 rounded-lg py-2 hover:bg-raised ${focusRing}`}
             >
               <span className="min-w-0">
-                <span className="line-clamp-1 font-semibold text-white">{p.name}</span>
-                <span className="block text-sm text-slate-400">
+                <span className="line-clamp-1 font-semibold text-ink">{p.name}</span>
+                <span className="block text-sm text-muted">
                   {p.sm?.size || p.size}, {p.sm ? "SM price" : "DTI price"}
                 </span>
               </span>
-              <span className="shrink-0 font-semibold tabular-nums text-white">{peso(p.per_100.price)}</span>
+              <span className="shrink-0 font-semibold tabular-nums text-ink">{peso(p.per_100.price)}</span>
             </Link>
           </li>
         ))}
@@ -208,7 +208,7 @@ export default function ProductPage() {
     <button
       type="button"
       onClick={() => (location.key === "default" ? navigate("/app") : navigate(-1))}
-      className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg pr-3 font-semibold text-slate-300 hover:text-white ${focusRing}`}
+      className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg pr-3 font-semibold text-soft hover:text-ink ${focusRing}`}
     >
       <ArrowLeft className="h-5 w-5" aria-hidden="true" /> Back
     </button>
@@ -216,25 +216,25 @@ export default function ProductPage() {
 
   if (!product) {
     return (
-      <CustomerLayout>
+      <>
         {back}
         {!products ? (
           <CatalogNotice error={error} onRetry={retry} />
         ) : (
           <div className="py-16 text-center">
-            <h1 className="text-2xl font-bold text-white">We don't have that product</h1>
-            <Link to="/app" className={`mt-3 inline-flex min-h-[44px] items-center text-emerald-300 underline underline-offset-4 ${focusRing}`}>
+            <h1 className="text-2xl font-bold text-ink">We don't have that product</h1>
+            <Link to="/app" className={`mt-3 inline-flex min-h-[44px] items-center text-good underline underline-offset-4 ${focusRing}`}>
               Search all products
             </Link>
           </div>
         )}
-      </CustomerLayout>
+      </>
     );
   }
 
   const comparable = product.sm && product.status !== "size_mismatch";
   return (
-    <CustomerLayout>
+    <>
       {back}
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
         <section aria-label="Check a price">
@@ -251,7 +251,7 @@ export default function ProductPage() {
         </section>
         <div>
           {(product.variant || product.area) && (
-            <p className="pb-5 leading-relaxed text-slate-300">
+            <p className="pb-5 leading-relaxed text-soft">
               {product.variant && `Covers: ${product.variant}. `}
               {product.area && `DTI's price applies to ${product.area}.`}
             </p>
@@ -263,6 +263,6 @@ export default function ProductPage() {
           <Similar product={product} products={products} />
         </div>
       </div>
-    </CustomerLayout>
+    </>
   );
 }

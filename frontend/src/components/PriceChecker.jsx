@@ -5,9 +5,9 @@ import { judge, peso } from "../lib/prices";
 import PackIcon from "./PackIcon";
 
 const BADGES = {
-  fair: { Icon: CircleCheck, color: "text-emerald-400" },
-  above: { Icon: TriangleAlert, color: "text-amber-400" },
-  unknown: { Icon: CircleHelp, color: "text-slate-400" },
+  fair: { Icon: CircleCheck, color: "text-good" },
+  above: { Icon: TriangleAlert, color: "text-warn" },
+  unknown: { Icon: CircleHelp, color: "text-muted" },
 };
 
 /**
@@ -32,9 +32,9 @@ export default function PriceChecker({ name, category, size, srp, startPrice, no
           <Icon className={`absolute bottom-7 left-full ml-2 h-11 w-11 ${color}`} />
         </div>
       </div>
-      <div className="h-3 rounded-sm bg-slate-700" />
+      <div className="h-3 rounded-sm bg-shelf" />
 
-      <div className="mx-auto max-w-sm rounded-b-xl bg-slate-50 p-5 text-slate-900">
+      <div className="mx-auto max-w-sm rounded-b-xl border border-t-0 border-line bg-white p-5 text-slate-900">
         <Name className="text-lg font-bold leading-tight">
           {name} {size && <span className="font-medium text-slate-600">{size}</span>}
         </Name>
@@ -78,7 +78,7 @@ export default function PriceChecker({ name, category, size, srp, startPrice, no
 
       <div aria-live="polite" className="mx-auto mt-5 min-h-[5rem] max-w-sm text-center">
         <p className={`text-xl font-bold ${result.tone}`}>{result.title}</p>
-        <p className="mt-1 text-sm leading-relaxed text-slate-300">{result.detail}</p>
+        <p className="mt-1 text-sm leading-relaxed text-soft">{result.detail}</p>
       </div>
     </>
   );
