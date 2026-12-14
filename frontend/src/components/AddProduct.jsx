@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
+import { titleOf } from "../lib/catalog";
 import { packFor } from "../lib/packs";
 import Field, { fieldStyle } from "./Field";
 import PackIcon from "./PackIcon";
@@ -55,13 +56,13 @@ export default function AddProduct({ scan, products, busy, act, onApproveOnly, o
               <li key={p.id} className="flex items-center gap-3 py-2">
                 <PackIcon pack={packFor(p)} size={36} />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold leading-snug text-ink">{p.name}</span>
-                  <span className="block text-sm text-muted">{[p.category, p.sm?.size || p.size].filter(Boolean).join(", ")}</span>
+                  <span className="block font-semibold leading-snug text-ink">{titleOf(p)}</span>
+                  <span className="block text-sm text-muted">{p.category}</span>
                 </span>
                 <button
                   type="button"
                   disabled={busy}
-                  aria-label={`Match to ${p.name} ${p.sm?.size || p.size}`}
+                  aria-label={`Match to ${titleOf(p)}`}
                   onClick={() => act(() => api.matchScan(scan.id, p.id), "match")}
                   className={`min-h-[44px] shrink-0 rounded-lg px-3 font-semibold text-good hover:bg-raised disabled:opacity-50 ${focusRing}`}
                 >

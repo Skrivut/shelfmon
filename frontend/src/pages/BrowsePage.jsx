@@ -4,7 +4,7 @@ import { Camera, Search } from "lucide-react";
 import { api } from "../api";
 import { CatalogNotice, focusRing } from "../components/ui";
 import PackIcon from "../components/PackIcon";
-import { searchProducts, useCatalog } from "../lib/catalog";
+import { searchProducts, titleOf, useCatalog } from "../lib/catalog";
 import { packFor } from "../lib/packs";
 import { peso } from "../lib/prices";
 
@@ -41,7 +41,6 @@ function ProductRow({ product }) {
   const { tone, text } = verdict(product);
   const price = product.sm?.price ?? product.srp ?? product.shopper?.price;
   const pieces = (product.sm || product.shopper)?.pieces ?? 1;
-  const size = product.sm?.size || product.size;
   return (
     <li className="border-b border-line">
       <Link
@@ -50,10 +49,9 @@ function ProductRow({ product }) {
       >
         <PackIcon pack={packFor(product)} size={48} />
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 font-semibold leading-snug text-ink">{product.name}</span>
+          <span className="block break-words font-semibold leading-snug text-ink">{titleOf(product)}</span>
           <span className="mt-0.5 block text-sm text-muted">
             {product.category}
-            {size && `, ${size}`}
             {product.area && `, ${product.area}`}
           </span>
           {product.shrunk && <span className="mt-0.5 block text-sm font-medium text-small">Pack got smaller</span>}

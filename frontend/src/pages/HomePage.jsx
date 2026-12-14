@@ -16,8 +16,8 @@ function ShrunkRow({ item }) {
       <Link to={`/app/product/${id}`} className={`flex items-center gap-4 rounded-lg py-3 hover:bg-raised sm:px-2 ${focusRing}`}>
         <ShrunkPack pack={packFor({ name, category })} ratio={after.size / before.size} size={60} />
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold text-ink">{name}</span>
-          <span className="block text-muted">{before.size}{unit} to {after.size}{unit}</span>
+          <span className="block font-semibold text-ink">{name} {after.size}{unit}</span>
+          <span className="block text-muted">Was {before.size}{unit}</span>
         </span>
         <span className="shrink-0 text-right">
           <span className="block font-bold tabular-nums text-ink">{peso(after.srp)}</span>

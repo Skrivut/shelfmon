@@ -13,8 +13,9 @@ const BADGES = {
 /**
  * A product standing on a shelf with an editable price tag under it.
  * Give it a `key` per product so the price resets when the product changes.
+ * `after` can show more under the result. It gets the result's status.
  */
-export default function PriceChecker({ name, category, size, srp, startPrice, note, showCategory = true, nameAs: Name = "p" }) {
+export default function PriceChecker({ name, category, size, srp, startPrice, note, showCategory = true, nameAs: Name = "p", after }) {
   const [text, setText] = useState(startPrice ? startPrice.toFixed(2) : "");
   const result = judge(text, srp);
   const { Icon, color } = BADGES[result.status] || BADGES.unknown;
@@ -80,6 +81,7 @@ export default function PriceChecker({ name, category, size, srp, startPrice, no
         <p className={`text-xl font-bold ${result.tone}`}>{result.title}</p>
         <p className="mt-1 text-sm leading-relaxed text-soft">{result.detail}</p>
       </div>
+      {after?.(result.status)}
     </>
   );
 }

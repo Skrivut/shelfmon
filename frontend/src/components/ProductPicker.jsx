@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { searchProducts } from "../lib/catalog";
+import { searchProducts, titleOf } from "../lib/catalog";
 import { packFor } from "../lib/packs";
 import { focusRing } from "./ui";
 import PackIcon from "./PackIcon";
 
-const details = (p) => [p.category, p.sm?.size || p.size, p.area].filter(Boolean).join(", ");
+const details = (p) => [p.category, p.area].filter(Boolean).join(", ");
 
 /**
  * Choose which product a tag is for. `value` is null, a catalog product, or { name } for one we don't have.
@@ -20,7 +20,7 @@ export default function ProductPicker({ products, suggestions, printed = "", val
         <div className="mt-1 flex items-center gap-3 rounded-xl border border-edge bg-card py-2 pl-3 pr-2">
           <PackIcon pack={packFor(value)} size={40} />
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-ink">{value.name}</p>
+            <p className="font-semibold text-ink">{titleOf(value)}</p>
             <p className="text-sm text-muted">{value.id ? details(value) : "New product"}</p>
           </div>
           <button type="button" onClick={() => onChange(null)} className={`min-h-[44px] shrink-0 rounded-lg px-3 font-semibold text-good hover:text-ink ${focusRing}`}>
@@ -57,7 +57,7 @@ export default function ProductPicker({ products, suggestions, printed = "", val
             <button type="button" onClick={() => onChange(p)} className={`flex min-h-[56px] w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-raised ${focusRing}`}>
               <PackIcon pack={packFor(p)} size={40} />
               <span className="min-w-0">
-                <span className="block font-semibold text-ink">{p.name}</span>
+                <span className="block font-semibold text-ink">{titleOf(p)}</span>
                 <span className="block text-sm text-muted">{details(p)}</span>
               </span>
             </button>

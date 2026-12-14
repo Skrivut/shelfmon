@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ShrunkPack } from "../components/PackIcon";
 import { CatalogNotice, focusRing } from "../components/ui";
-import { useCatalog } from "../lib/catalog";
+import { titleOf, useCatalog } from "../lib/catalog";
 import { packFor } from "../lib/packs";
 import { monthYear, peso } from "../lib/prices";
 
@@ -14,7 +14,7 @@ function SmallerRow({ product }) {
       <Link to={`/app/product/${product.id}`} className={`flex items-center gap-4 rounded-lg py-4 hover:bg-raised sm:gap-6 sm:px-2 ${focusRing}`}>
         <ShrunkPack pack={packFor(product)} ratio={after.size_value / before.size_value} size={76} />
         <span className="min-w-0 flex-1">
-          <span className="block text-lg font-bold leading-snug text-ink">{product.name}</span>
+          <span className="block text-lg font-bold leading-snug text-ink">{titleOf(product, after.size)}</span>
           <span className="mt-0.5 block tabular-nums text-soft">{before.size}, {peso(before.srp)} in {monthYear(before.list)}</span>
           <span className="block tabular-nums text-soft">{after.size}, {peso(after.srp)} in {monthYear(after.list)}</span>
           <span className="mt-1 block font-semibold text-small">{less}% less, and each {unit} costs {increase}% more</span>

@@ -3,9 +3,10 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { api } from "../api";
 import { CatalogNotice, focusRing } from "../components/ui";
+import { DtiSource, WhatToDo } from "../components/DtiHelp";
 import PriceChecker from "../components/PriceChecker";
 import { ShrunkPack } from "../components/PackIcon";
-import { useCatalog } from "../lib/catalog";
+import { titleOf, useCatalog } from "../lib/catalog";
 import { packFor } from "../lib/packs";
 import { monthYear, peso } from "../lib/prices";
 import { packText, shortDate } from "../lib/reviews";
@@ -171,10 +172,8 @@ function Similar({ product, products }) {
               className={`flex min-h-[52px] items-center justify-between gap-4 rounded-lg py-2 hover:bg-raised ${focusRing}`}
             >
               <span className="min-w-0">
-                <span className="line-clamp-1 font-semibold text-ink">{p.name}</span>
-                <span className="block text-sm text-muted">
-                  {p.sm?.size || p.size}, {p.sm ? "SM price" : "DTI price"}
-                </span>
+                <span className="block break-words font-semibold leading-snug text-ink">{titleOf(p)}</span>
+                <span className="block text-sm text-muted">{p.sm ? "SM price" : "DTI price"}</span>
               </span>
               <span className="shrink-0 font-semibold tabular-nums text-ink">{peso(p.per_100.price)}</span>
             </Link>
@@ -247,6 +246,12 @@ export default function ProductPage() {
             srp={product.srp}
             startPrice={comparable ? product.sm.price_each : null}
             note={checkerNote(product)}
+            after={(status) => (
+              <div className="mx-auto mt-2 max-w-sm space-y-5 text-center">
+                <DtiSource product={product} />
+                {status === "above" && <WhatToDo product={product} />}
+              </div>
+            )}
           />
         </section>
         <div>

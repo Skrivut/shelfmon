@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { DTI_LIST } from "../components/DtiHelp";
 import PriceTryout from "../components/PriceTryout";
 import { focusRing } from "../components/ui";
 
@@ -50,7 +51,7 @@ export default function HowPage() {
 
       <p className="mt-12 text-sm leading-relaxed text-muted">
         Suggested prices come from the{" "}
-        <a href="https://www.dti.gov.ph/dti-consumer-space/dti-latest-srps-basic-necessities-prime-commodities" target="_blank" rel="noreferrer" className={link}>
+        <a href={DTI_LIST} target="_blank" rel="noreferrer" className={link}>
           DTI price list effective May 11, 2026
         </a>
         . ShelfMon is a student project and isn't affiliated with DTI or SM Markets.

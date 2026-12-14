@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Camera, CircleCheck, CircleHelp, Clock, ImageUp, Keyboard, LoaderCircle, Shrink, TriangleAlert } from "lucide-react";
 import { api } from "../api";
 import { CatalogNotice, focusRing } from "../components/ui";
+import { DtiSource, WhatToDo } from "../components/DtiHelp";
 import Field from "../components/Field";
 import PackIcon from "../components/PackIcon";
 import ProductPicker from "../components/ProductPicker";
@@ -106,6 +107,7 @@ function KnownPrices({ product }) {
           </div>
         )}
       </dl>
+      <DtiSource product={product} className="mt-3" />
       {shrunk && (
         <p className="mt-3 leading-relaxed text-soft">
           <span className="font-bold text-small">This pack shrank.</span> It was {shrunk.before.size} in {monthYear(shrunk.before.list)} and is now {shrunk.after.size}.
@@ -304,7 +306,7 @@ function verdict(r) {
         Icon: TriangleAlert,
         tone: "text-warn",
         title: `${peso(r.difference)} above the suggested price`,
-        detail: `You saw ${peso(r.price)}${each}. DTI suggests ${peso(r.srp)}. You may want to check another brand or store.`,
+        detail: `You saw ${peso(r.price)}${each}. DTI suggests ${peso(r.srp)}.`,
       };
     case "within_srp":
       return {
@@ -347,6 +349,7 @@ function Result({ result, onAgain }) {
           <div>
             <p className={`text-2xl font-black leading-tight ${tone}`}>{title}</p>
             <p className="mt-2 leading-relaxed text-soft">{detail}</p>
+            <DtiSource product={product} className="mt-2" />
           </div>
         </div>
         {(smaller || past) && (
@@ -371,6 +374,7 @@ function Result({ result, onAgain }) {
           )}
         </p>
       </div>
+      {result.status === "above_srp" && !doubtful && <div className="mt-6"><WhatToDo product={product} /></div>}
       <div className="mt-6 space-y-3">
         <button type="button" onClick={onAgain} className={primary}>Scan another tag</button>
         {product.id && <Link to={`/app/product/${product.id}`} className={secondary}>See this product's details</Link>}

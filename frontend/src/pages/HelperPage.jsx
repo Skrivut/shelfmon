@@ -4,7 +4,7 @@ import { ChevronRight, Send } from "lucide-react";
 import { api } from "../api";
 import { focusRing } from "../components/ui";
 import PackIcon from "../components/PackIcon";
-import { useCatalog } from "../lib/catalog";
+import { titleOf, useCatalog } from "../lib/catalog";
 import { packFor } from "../lib/packs";
 import { peso } from "../lib/prices";
 
@@ -48,8 +48,8 @@ function ProductLink({ product, perUnit }) {
       <Link to={`/app/product/${product.id}`} className={`flex min-h-[60px] items-center gap-3 rounded-lg py-2 hover:bg-raised ${focusRing}`}>
         <PackIcon pack={packFor(product)} size={36} />
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 font-semibold leading-snug text-ink">{product.name}</span>
-          <span className="block text-sm text-muted">{[product.category, product.size || sm?.size].filter(Boolean).join(", ")}</span>
+          <span className="block break-words font-semibold leading-snug text-ink">{titleOf(product, product.size || sm?.size)}</span>
+          <span className="block text-sm text-muted">{product.category}</span>
         </span>
         {price != null && (
           <span className="shrink-0 text-right">
