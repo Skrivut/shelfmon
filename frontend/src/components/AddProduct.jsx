@@ -4,6 +4,7 @@ import { titleOf } from "../lib/catalog";
 import { packFor } from "../lib/packs";
 import Field, { fieldStyle } from "./Field";
 import PackIcon from "./PackIcon";
+import SizeField from "./SizeField";
 import { focusRing } from "./ui";
 
 const OTHER = "Other";
@@ -38,7 +39,7 @@ export default function AddProduct({ scan, products, busy, act, onApproveOnly, o
     event.preventDefault();
     const found = {};
     if (name.trim().length < 2) found.name = "Enter the product's name.";
-    if (!size.trim()) found.size = "Enter the size, like 60g.";
+    if (!size.trim()) found.size = "Enter the size.";
     if (!category) found.category = "Choose a category.";
     setErrors(found);
     if (Object.keys(found).length) return;
@@ -79,7 +80,7 @@ export default function AddProduct({ scan, products, busy, act, onApproveOnly, o
         <p className="mt-1 text-sm leading-relaxed text-muted">Fix any spelling first. Everyone will see this.</p>
         <div className="mt-3 space-y-4">
           <Field id={id("name")} label="Product name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
-          <Field id={id("size")} label="Pack size" placeholder="60g" maxLength={20} value={size} onChange={(e) => setSize(e.target.value)} error={errors.size} />
+          <SizeField id={id("size")} value={size} onChange={setSize} error={errors.size} />
           <div className="flex items-end gap-3">
             <div className="min-w-0 flex-1">
               <label htmlFor={id("category")} className="text-sm font-semibold text-soft">Category</label>

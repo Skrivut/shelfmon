@@ -7,6 +7,7 @@ import { DtiSource, WhatToDo } from "../components/DtiHelp";
 import Field from "../components/Field";
 import PackIcon from "../components/PackIcon";
 import ProductPicker from "../components/ProductPicker";
+import SizeField from "../components/SizeField";
 import StorePicker from "../components/StorePicker";
 import TagCamera from "../components/TagCamera";
 import { useAccount } from "../lib/account";
@@ -269,10 +270,8 @@ function Confirm({ tag, photo, source, products, onResult, onCancel }) {
         error={errors.price}
         hint={tag.price ? undefined : "Include the centavos, even if they're printed small."}
       />
-      <div className="grid grid-cols-2 gap-4">
-        <Field id="size" label="Pack size" placeholder="150g" maxLength={20} value={size} onChange={(e) => setSize(e.target.value)} />
-        <Field id="pieces" label="Pieces in the pack" inputMode="numeric" maxLength={3} value={pieces} onChange={(e) => setPieces(e.target.value)} error={errors.pieces} />
-      </div>
+      <SizeField id="size" value={size} onChange={setSize} />
+      <Field id="pieces" label="Pieces in the pack" inputMode="numeric" maxLength={3} value={pieces} onChange={(e) => setPieces(e.target.value)} error={errors.pieces} />
       <PlaceChoice value={seen} onChange={choosePlace} error={errors.seen} />
       {seen === "online" ? (
         <Field id="store" label="Website or online store" placeholder="SM Markets" maxLength={80} value={store} onChange={(e) => setStore(e.target.value)} error={errors.store} />
