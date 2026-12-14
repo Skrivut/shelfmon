@@ -85,7 +85,18 @@ function WhoIsIn({ user, small }) {
   );
 }
 
-function MenuItems({ small, waiting, dark, onDark }) {
+/** The sun or moon in the upper right. The icon shows the look you would switch to. */
+function LookButton({ dark, onClick, className }) {
+  const label = dark ? "Use the light look" : "Use the dark look";
+  const Icon = dark ? Sun : Moon;
+  return (
+    <button type="button" aria-label={label} title={label} onClick={onClick} className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-soft hover:bg-raised hover:text-ink ${focusRing} ${className}`}>
+      <Icon className="h-5 w-5" aria-hidden="true" />
+    </button>
+  );
+}
+
+function MenuItems({ small, waiting }) {
   const { user, logOut } = useAccount();
   const { pathname } = useLocation();
   return (
@@ -101,7 +112,6 @@ function MenuItems({ small, waiting, dark, onDark }) {
         </ul>
       </nav>
       <div className="mt-auto space-y-1 border-t border-line pt-2">
-        <MenuItem label={dark ? "Light look" : "Dark look"} Icon={dark ? Sun : Moon} small={small} onClick={onDark} />
         {user === null && <MenuItem to="/login" label="Log in" Icon={LogIn} small={small} active={pathname === "/login" || pathname === "/signup"} />}
         {user && <MenuItem label="Log out" Icon={LogOut} small={small} onClick={logOut} />}
       </div>
@@ -138,7 +148,6 @@ export default function AppShell() {
     return () => wide.removeEventListener("change", close);
   }, []);
 
-  const menu = { waiting, dark, onDark: changeLook };
   return (
     <div className="min-h-dvh md:flex">
       <a href="#page" className={`sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-3 focus:font-semibold ${focusRing}`}>
@@ -150,7 +159,7 @@ export default function AppShell() {
           <Logo size={28} />
           {!small && <span className="text-lg font-black tracking-tight">ShelfMon</span>}
         </Link>
-        <MenuItems {...menu} small={small} />
+        <MenuItems waiting={waiting} small={small} />
         <div className="mt-1">
           <MenuItem label={small ? "Open menu" : "Collapse menu"} Icon={small ? PanelLeftOpen : PanelLeftClose} small={small} onClick={collapse} />
         </div>
@@ -171,6 +180,7 @@ export default function AppShell() {
             <span className="block text-muted">{ROLES[user.role]}</span>
           </span>
         )}
+        <LookButton dark={dark} onClick={changeLook} className={user ? "" : "ml-auto"} />
       </header>
 
       {/* A click on the dialog itself, not on something inside it, is a click on the dark area beside the menu. */}
@@ -182,12 +192,14 @@ export default function AppShell() {
               <X className="h-6 w-6" aria-hidden="true" />
             </button>
           </div>
-          <MenuItems {...menu} small={false} />
+          <MenuItems waiting={waiting} small={false} />
         </div>
       </dialog>
 
-      <main id="page" tabIndex={-1} className="min-w-0 flex-1 outline-none">
-        <div className="mx-auto max-w-5xl px-5 pb-16 pt-6 md:px-8 md:pt-9">
+      <main id="page" tabIndex={-1} className="relative min-w-0 flex-1 outline-none">
+        <LookButton dark={dark} onClick={changeLook} className="absolute right-4 top-4 z-10 hidden md:flex" />
+        {/* The wider space on the right keeps the page clear of the look button. */}
+        <div className="mx-auto max-w-[1064px] px-5 pb-16 pt-6 md:pl-8 md:pr-[72px] md:pt-9">
           <Suspense fallback={<p role="status" className="py-12 text-soft">Loading…</p>}>
             <Outlet />
           </Suspense>
