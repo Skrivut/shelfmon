@@ -18,7 +18,7 @@ export function judge(text, srp) {
     return {
       status: "unknown",
       title: "No DTI price to compare",
-      detail: "DTI doesn't set a suggested price for this one, so we can't call it fair or overpriced.",
+      detail: "We don't have a DTI price for this one, so we can't call it fair or overpriced.",
       tone: "text-ink",
     };
   }

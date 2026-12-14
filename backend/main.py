@@ -16,8 +16,9 @@ from pydantic import BaseModel, ConfigDict, Field
 import database
 from account_routes import optional_user, router
 from services.accounts import AccountError
-from services.catalog import load_catalog, suggest
+from services.catalog import suggest
 from services.helper import answer
+from services.products import all_products
 from services.scans import check_scan, save_scan
 from services.tag_reader import read_tag
 
@@ -63,14 +64,14 @@ def health() -> dict[str, str]:
 
 @app.get("/api/catalog")
 def catalog() -> list[dict[str, Any]]:
-    """Real DTI and SM Markets products, with their price check, pack changes and SRP history."""
-    return load_catalog()
+    """DTI, SM Markets and admin-added products, with their price check, pack changes and SRP history."""
+    return all_products()
 
 
 @app.get("/api/catalog/suggest")
 def catalog_suggest(q: str = "") -> list[str]:
     """Ids of the closest products when a search finds nothing, for example after a typo."""
-    return suggest(q[:100], load_catalog())
+    return suggest(q[:100], all_products())
 
 
 class TagWord(BaseModel):
@@ -104,7 +105,7 @@ class Scan(BaseModel):
 @app.post("/api/scans/read")
 def read_price_tag(tag: TagText) -> dict[str, Any]:
     """Find the price, size and likely products in the text of a price tag."""
-    return read_tag(tag.model_dump()["lines"], load_catalog())
+    return read_tag(tag.model_dump()["lines"], all_products())
 
 
 @app.post("/api/scans")
@@ -112,7 +113,7 @@ def add_scan(scan: Scan, user: Annotated[dict[str, Any] | None, Depends(optional
     """Judge a scanned price and save it for review. Guests can scan too."""
     product = None
     if scan.product_id:
-        product = next((p for p in load_catalog() if p["id"] == scan.product_id), None)
+        product = next((p for p in all_products() if p["id"] == scan.product_id), None)
         if product is None:
             raise HTTPException(404, "We don't have that product.")
     data = scan.model_dump()

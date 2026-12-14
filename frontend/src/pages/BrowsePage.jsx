@@ -31,7 +31,7 @@ function verdict(p) {
     case "size_mismatch":
       return { tone: "text-muted", text: "Different pack size" };
     case "no_dti_srp":
-      return { tone: "text-muted", text: "No DTI price" };
+      return { tone: "text-muted", text: p.shopper ? "Price from a shopper" : "No DTI price" };
     default:
       return { tone: "text-muted", text: "DTI price" };
   }
@@ -39,7 +39,8 @@ function verdict(p) {
 
 function ProductRow({ product }) {
   const { tone, text } = verdict(product);
-  const pieces = product.sm?.pieces ?? 1;
+  const price = product.sm?.price ?? product.srp ?? product.shopper?.price;
+  const pieces = (product.sm || product.shopper)?.pieces ?? 1;
   const size = product.sm?.size || product.size;
   return (
     <li className="border-b border-line">
@@ -58,8 +59,8 @@ function ProductRow({ product }) {
           {product.shrunk && <span className="mt-0.5 block text-sm font-medium text-small">Pack got smaller</span>}
         </span>
         <span className="shrink-0 text-right">
-          <span className="block font-bold tabular-nums text-ink">{peso(product.sm?.price ?? product.srp)}</span>
-          {pieces > 1 && <span className="block text-sm text-muted">for {pieces} pcs</span>}
+          <span className="block font-bold tabular-nums text-ink">{price == null ? "No price yet" : peso(price)}</span>
+          {price != null && pieces > 1 && <span className="block text-sm text-muted">for {pieces} pcs</span>}
           <span className={`block text-sm ${tone}`}>{text}</span>
         </span>
       </Link>

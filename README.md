@@ -12,9 +12,9 @@ ShelfMon helps shoppers know if a grocery price is fair before they pay. Scan a 
 | Guest | Scan and check prices without an account |
 | Customer | Also see their own scans and whether each was approved |
 | Store owner | Say if shelf prices scanned at their own store are right or wrong |
-| Admin | Approve or reject any price, undo a decision and manage users |
+| Admin | Approve or reject any price, add new products to the list, undo a decision and manage users |
 
-A scanned price is only shown to other shoppers after it's approved. A store owner can't reject a price, only dispute it, so a store can't hide a true high price. Prices that look like mistakes always need an admin.
+A scanned price is only shown to other shoppers after it's approved. A store owner can't reject a price, only dispute it, so a store can't hide a true high price. Prices that look like mistakes, and products that aren't in the list, always need an admin.
 
 ## How it works
 
@@ -26,7 +26,6 @@ A scanned price is only shown to other shoppers after it's approved. A store own
 | Is the price fair? | Rule: at or below the DTI price for the same size | `backend/services/price_check.py` |
 | Did the pack shrink? | Rule: 3% to 30% smaller than before | `backend/services/catalog.py` |
 | Is the price odd? | Isolation Forest, Z-score and IQR | `backend/ml/anomaly_detector.py` |
-
 | What is the shopper asking? | TF-IDF and logistic regression, trained on our own example questions | `backend/ml/helper_model.py` |
 
 No generative AI is used.
@@ -48,6 +47,10 @@ The running app learns the changes when the files are saved. Don't copy question
 
 - `backend/data/dti_srp_history.csv`: suggested prices from five DTI bulletins, 2022 to 2026. The PDFs are in `backend/data/dti_bulletins/`.
 - `backend/data/sm_markets_prices.csv`: prices copied by hand from SM Markets online, SM City Cebu.
+
+- `products` table in the database: products an admin added from a shopper's scan. On the Review prices page, the admin matches the scan to a product in the list, or adds it with a name, size and category. Undoing that approval takes the product out again.
+
+The app never draws a new icon. `frontend/src/lib/packs.js` picks one of the drawings in `frontend/src/components/PackIcon.jsx` from the product's category. Other categories get a plain box.
 
 Products without a DTI price are marked "No DTI price" and are never called fair or overpriced.
 
@@ -89,7 +92,7 @@ This also resets the password of an existing account and makes it an admin. Stor
 
 ```powershell
 cd backend
-python -m unittest test_accounts test_scans test_catalog test_price_check test_training test_helper
+python -m unittest test_accounts test_scans test_catalog test_price_check test_products test_training test_helper
 ```
 
 ## Put it online

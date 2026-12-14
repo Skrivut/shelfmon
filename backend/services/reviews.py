@@ -2,7 +2,8 @@
 
 Admins approve or reject. Store owners only see shelf scans from their own store, and say if each is
 right or wrong. "Right" approves it, unless the price was flagged as odd. "Wrong" never rejects it:
-an admin decides, so a store can't hide a true high price.
+an admin decides, so a store can't hide a true high price. A product we don't have always needs an admin,
+who adds it to the list or matches it to one we have.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from typing import Any
 
 from database import get_connection
 from services.accounts import AccountError
+from services.products import remove_product_from
 
 ODD_FLAGS = ("unusual", "unlikely")
 COLUMNS = "scans.id, product_id, product_name, size, pieces, price, seen, scans.store, source, status, flag, srp, review, reason, owner_says, owner_reason, scans.created_at"
@@ -36,7 +38,8 @@ def scans_to_review(user: dict[str, Any], done: bool) -> dict[str, Any]:
     try:
         rows = conn.execute(
             f"""
-            SELECT {COLUMNS}, users.name AS shopper, scans.user_id = ? AS mine
+            SELECT {COLUMNS}, users.name AS shopper, scans.user_id = ? AS mine,
+                EXISTS (SELECT 1 FROM products WHERE products.scan_id = scans.id) AS added
             FROM scans LEFT JOIN users ON users.id = scans.user_id
             WHERE {finished if done else waiting} ORDER BY {order} LIMIT 100
             """,
@@ -45,7 +48,7 @@ def scans_to_review(user: dict[str, Any], done: bool) -> dict[str, Any]:
         count = conn.execute(f"SELECT COUNT(*) AS total FROM scans WHERE {waiting}", values).fetchone()["total"]
     finally:
         conn.close()
-    scans = [dict(r) | {"mine": bool(r["mine"])} for r in rows]
+    scans = [dict(r) | {"mine": bool(r["mine"]), "added": bool(r["added"])} for r in rows]
     if user["role"] == "owner":  # a store shouldn't know who reported its prices
         for scan in scans:
             scan["shopper"] = None
@@ -74,9 +77,11 @@ def review_scan(user: dict[str, Any], scan_id: int, decision: str, reason: str |
                 (decision, reason if decision == "wrong" else None, scan_id),
             )
         review = {"approve": "approved", "reject": "rejected", "undo": "pending"}.get(decision, "pending")
-        if decision == "right" and scan["flag"] not in ODD_FLAGS:
+        if decision == "right" and scan["flag"] not in ODD_FLAGS and scan["product_id"]:
             review = "approved"
         decided = review != "pending"
+        if user["role"] == "admin" and review != "approved":
+            remove_product_from(conn, scan_id)
         conn.execute(
             "UPDATE scans SET review = ?, reason = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?",
             (

@@ -65,10 +65,15 @@ def load_questions(path: Path = QUESTIONS_PATH) -> list[dict[str, str]]:
     return [r for r in rows if r["topic"] and r["question"]]
 
 
+def words_in(products: list[dict[str, Any]]) -> frozenset[str]:
+    words = {w for p in products for w in words_of(f"{p['name']} {p['variant']} {p['category']}")}
+    return frozenset(w for w in words if w == "555" or (len(w) >= 3 and not w[0].isdigit() and w not in ORDINARY))
+
+
 @lru_cache(maxsize=1)
 def product_vocabulary() -> frozenset[str]:
-    words = {w for p in load_catalog() for w in words_of(f"{p['name']} {p['variant']} {p['category']}")}
-    return frozenset(w for w in words if w == "555" or (len(w) >= 3 and not w[0].isdigit() and w not in ORDINARY))
+    """From the files only, so the classifier always learns the same way."""
+    return words_in(load_catalog())
 
 
 def question_words(questions: list[dict[str, str]]) -> frozenset[str]:
@@ -77,8 +82,9 @@ def question_words(questions: list[dict[str, str]]) -> frozenset[str]:
     return frozenset(found - product_vocabulary() - set(ALIASES))
 
 
-def read_question(text: str, ordinary: frozenset[str]) -> Question:
-    vocabulary = product_vocabulary()
+def read_question(text: str, ordinary: frozenset[str], added: list[dict[str, Any]] = ()) -> Question:
+    # An added product called "Cheap Chips" must not turn "cheap" into a product word.
+    vocabulary = product_vocabulary() | (words_in(added) - ordinary)
     text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", plain(text))
     text = re.sub(r"\b3[ -]?in[ -]?1\b", "coffee", text)
     text = re.sub(r"\b7[ -]?(?:eleven|11)\b", "store", text)
@@ -132,10 +138,13 @@ def _train(_: float) -> dict[str, Any]:
 _trained = lru_cache(maxsize=1)(_train)
 
 
-def understand(text: str) -> tuple[str | None, float, Question]:
-    """The most likely topic (None if unsure), how sure it is, and what was found in the question."""
+def understand(text: str, added: list[dict[str, Any]] = ()) -> tuple[str | None, float, Question]:
+    """The most likely topic (None if unsure), how sure it is, and what was found in the question.
+
+    `added` are products an admin added, so their names are recognized right away.
+    """
     trained = _trained(QUESTIONS_PATH.stat().st_mtime)  # learns again by itself when the file changes
-    question = read_question(text, trained["ordinary"])
+    question = read_question(text, trained["ordinary"], added)
     chances = trained["model"].predict_proba([question.masked])[0]
     best = int(chances.argmax())
     return (str(trained["model"].classes_[best]) if chances[best] >= SURE else None), float(chances[best]), question

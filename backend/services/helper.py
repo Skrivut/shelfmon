@@ -10,8 +10,9 @@ from typing import Any
 
 from ml.helper_model import Question, understand, words_of
 from ml.sm_products import parse_size
-from services.catalog import load_catalog, rank_by_name
+from services.catalog import rank_by_name
 from services.price_check import ABOVE_SRP, SHEET_PATH, WITHIN_SRP
+from services.products import all_products
 from services.scans import check_scan
 
 ANSWERS_PATH = SHEET_PATH.parent / "helper_answers.csv"
@@ -112,11 +113,15 @@ def _price(question: Question, catalog: list[dict[str, Any]]) -> dict[str, Any]:
     if product["srp"] is not None:
         parts.append(f"DTI's suggested price for {title(product, product['size'])} is {peso(product['srp'])}.")
     else:
-        parts.append(f"DTI has no suggested price for {title(product)}.")
+        parts.append(f"I have no suggested price from DTI for {title(product)}.")
     if sm:
         pack = f"a pack of {sm['pieces']} for {peso(sm['price'])}, or {peso(sm['price_each'])} each" if sm["pieces"] > 1 else f"it for {peso(sm['price'])}"
         size = f" ({sm['size']})" if sm["size"] and product["size"] and parse_size(sm["size"]) != parse_size(product["size"]) else ""
         parts.append(f"{store} listed {pack}{size}.")
+    seen = product.get("shopper")
+    if seen:
+        pack = f"a pack of {seen['pieces']}" if seen["pieces"] > 1 else "it"
+        parts.append(f"A shopper saw {pack} for {peso(seen['price'])} at {seen['store']} in {month(seen['created_at'])}.")
     return reply(note + " ".join(parts), found)
 
 
@@ -153,7 +158,7 @@ def _check(question: Question, catalog: list[dict[str, Any]]) -> dict[str, Any]:
         below = f"{peso(-result['difference'])} below" if result["difference"] else "the same as"
         text = f"Yes, that's a fair price. {peso(price)} for {name} is {below} DTI's suggested price{f' of {peso(srp)}' if result['difference'] else ''}.{odd}"
     else:
-        reason = f"DTI's price is for {product['size']}, not {size}" if srp is not None else f"DTI has no suggested price for {name}"
+        reason = f"DTI's price is for {product['size']}, not {size}" if srp is not None else f"I have no suggested price from DTI for {name}"
         text = f"{reason}, so I can't call {peso(price)} fair or overpriced."
         sm = product["sm"]
         if sm and sm["size"] and parse_size(sm["size"]) == parse_size(size):
@@ -238,7 +243,8 @@ DATA_ANSWERS = dict(zip(DATA_TOPICS, (_price, _check, _cheapest, _smaller, _pric
 
 
 def answer(text: str) -> dict[str, Any]:
-    topic, chance, question = understand(text)
+    catalog = all_products()
+    topic, chance, question = understand(text, [p for p in catalog if "shopper" in p])
     sure = chance >= CLEAR
     # A named product with a price is always a price check, however it's worded.
     if question.product_words and question.amount and topic in (None, "price"):
@@ -246,7 +252,7 @@ def answer(text: str) -> dict[str, Any]:
     elif topic is None and question.product_words and not question.unknown_words:
         topic = "price"
     if topic in DATA_ANSWERS:
-        return {"topic": topic, "sure": sure, **DATA_ANSWERS[topic](question, load_catalog())}
+        return {"topic": topic, "sure": sure, **DATA_ANSWERS[topic](question, catalog)}
     written = load_answers().get(topic or "")
     if not written:
         return {"topic": None, "sure": True, **reply("Sorry, I'm not sure what you mean. Try asking another way, or pick one of these.", examples=EXAMPLES)}

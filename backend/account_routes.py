@@ -7,7 +7,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from services import accounts, reviews
+from services import accounts, products, reviews
 
 router = APIRouter(prefix="/api")
 
@@ -30,6 +30,16 @@ class SignUp(BaseModel):
 class Review(BaseModel):
     decision: Literal["approve", "reject", "undo", "right", "wrong"]
     reason: Literal["price", "product", "store", "not_real"] | None = None
+
+
+class Match(BaseModel):
+    product_id: str = Field(min_length=1, max_length=20)
+
+
+class NewProduct(BaseModel):
+    name: str = Field(max_length=120)
+    size: str = Field(max_length=20)
+    category: str = Field(max_length=60)
 
 
 class UserChange(BaseModel):
@@ -118,6 +128,19 @@ def scans_to_review(user: Reviewer, done: bool = False) -> dict[str, Any]:
 @router.post("/review/scans/{scan_id}")
 def review_scan(scan_id: int, review: Review, user: Reviewer) -> dict[str, Any]:
     return reviews.review_scan(user, scan_id, review.decision, review.reason)
+
+
+@router.post("/review/scans/{scan_id}/match")
+def match_scan(scan_id: int, match: Match, _: Admin) -> dict[str, Any]:
+    return products.match_scan(scan_id, match.product_id)
+
+
+@router.post("/review/scans/{scan_id}/add-product")
+def add_product(scan_id: int, form: NewProduct, admin: Admin) -> dict[str, Any]:
+    name, size = " ".join(form.name.split()), " ".join(form.size.split())
+    if len(name) < 2 or not size:
+        raise HTTPException(422, "Enter the product's name and size.")
+    return products.add_product(admin, scan_id, name, size, form.category)
 
 
 @router.get("/admin/users")

@@ -64,6 +64,8 @@ export const api = {
   getShopperPrices: (productId) => request(`/api/catalog/${encodeURIComponent(productId)}/shopper-prices`),
   getScansToReview: (done) => request(`/api/review/scans?done=${done}`),
   reviewScan: (id, decision, reason) => postJson(`/api/review/scans/${id}`, { decision, reason }),
+  matchScan: (id, productId) => postJson(`/api/review/scans/${id}/match`, { product_id: productId }),
+  addProduct: (id, product) => postJson(`/api/review/scans/${id}/add-product`, product),
   getUsers: () => request("/api/admin/users"),
   changeUser: (id, change) => postJson(`/api/admin/users/${id}`, change),
   askHelper: (text) => postJson("/api/helper", { text }),

@@ -26,7 +26,7 @@ def fresh_database(test: unittest.TestCase) -> None:
             raise RuntimeError("SHELFMON_TEST_PG must be a database on this computer.")
         database.DATABASE_URL = TEST_PG
         conn = database.get_connection()
-        conn.execute("DROP TABLE IF EXISTS scans, sessions, users")
+        conn.execute("DROP TABLE IF EXISTS products, scans, sessions, users")
         conn.commit()
         conn.close()
     else:

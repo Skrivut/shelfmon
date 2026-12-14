@@ -1,4 +1,4 @@
-"""Shoppers' scans, accounts and logins. Products come from the files in data/.
+"""Shoppers' scans, accounts and logins, and products added by an admin. Other products come from the files in data/.
 
 On a laptop everything is saved in a SQLite file. Online, DATABASE_URL points to a PostgreSQL database
 such as Neon, because Render's free plan erases files. Queries are written once, in SQL both understand,
@@ -25,6 +25,7 @@ DB_PATH = Path(os.getenv("SHELFMON_DB") or Path(__file__).resolve().parent / "sh
 
 # A value that must be unique, such as an email, is already taken.
 DuplicateError = (sqlite3.IntegrityError, psycopg.errors.UniqueViolation)
+DatabaseError = (sqlite3.Error, psycopg.Error)
 
 # {id} is the one part the two databases spell differently.
 TABLES = """
@@ -62,6 +63,17 @@ TABLES = """
         token_hash TEXT PRIMARY KEY,
         user_id INTEGER NOT NULL REFERENCES users(id),
         expires_at TEXT NOT NULL
+    );
+
+    -- Products an admin added from a scan. Their catalog id is NEW plus this id, such as NEW3.
+    CREATE TABLE IF NOT EXISTS products (
+        id {id},
+        name TEXT NOT NULL,
+        category TEXT NOT NULL,
+        size TEXT NOT NULL,
+        scan_id INTEGER NOT NULL REFERENCES scans(id),
+        added_by INTEGER NOT NULL REFERENCES users(id),
+        created_at TEXT NOT NULL
     );
 """
 

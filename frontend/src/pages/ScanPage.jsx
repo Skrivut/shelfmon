@@ -82,7 +82,7 @@ function Start({ message, onCamera, onPhoto, onType }) {
 
 /** What a product should cost, for a photo without a price tag. */
 function KnownPrices({ product }) {
-  const { srp, sm, shrunk } = product;
+  const { srp, sm, shopper, shrunk } = product;
   if (!product.id) return <p className="leading-relaxed text-soft">We don't have any prices for this product yet. If you see one, you can add it.</p>;
   return (
     <div role="status">
@@ -97,6 +97,12 @@ function KnownPrices({ product }) {
               {sm.branch || "SM Markets"}{sm.size && ` for ${sm.size}`}{sm.pieces > 1 && `, each in a pack of ${sm.pieces}`}
             </dt>
             <dd className="shrink-0 text-xl font-black tabular-nums text-ink">{peso(sm.price_each)}</dd>
+          </div>
+        )}
+        {shopper && (
+          <div className="flex items-baseline justify-between gap-4 py-3">
+            <dt className="min-w-0 break-words text-soft">A shopper at {shopper.store}{shopper.pieces > 1 && `, each in a pack of ${shopper.pieces}`}</dt>
+            <dd className="shrink-0 text-xl font-black tabular-nums text-ink">{peso(shopper.price / shopper.pieces)}</dd>
           </div>
         )}
       </dl>
@@ -319,7 +325,7 @@ function verdict(r) {
         Icon: CircleHelp,
         tone: "text-ink",
         title: "No DTI price to compare",
-        detail: "DTI doesn't set a suggested price for this one, so we can't call it fair or overpriced.",
+        detail: "We don't have a DTI price for this one, so we can't call it fair or overpriced.",
       };
   }
 }

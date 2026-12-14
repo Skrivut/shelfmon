@@ -169,17 +169,18 @@ class AccountsTest(unittest.TestCase):
 
     @unittest.skipIf(TEST_PG, "only old SQLite files need this")
     def test_old_database(self):
-        # A scans table from before accounts gets the new columns and keeps its rows.
+        # A file from before accounts and added products gets what's missing and keeps its rows.
         conn = database.get_connection()
-        conn.execute("PRAGMA foreign_keys = OFF")
-        kept = [r["name"] for r in conn.execute("PRAGMA table_info(scans)") if r["name"] not in database.SCAN_COLUMNS]
-        conn.execute(f"CREATE TABLE old AS SELECT {', '.join(kept)} FROM scans")
-        conn.execute("DROP TABLE scans")
-        conn.execute("ALTER TABLE old RENAME TO scans")
+        conn.executescript(f"DROP TABLE products; DROP TABLE scans; {database.TABLES.format(id='INTEGER PRIMARY KEY AUTOINCREMENT')} DROP TABLE products;")
+        conn.execute(
+            """INSERT INTO scans (product_id, product_name, size, price, seen, store, source, status, flag, created_at)
+            VALUES ('DTI092', 'Argentina', '150g', 37, 'shelf', 'SM City Cebu', 'typed', 'above_srp', 'ok', '2026-12-01')"""
+        )
         conn.commit()
         conn.close()
         database.init_db()
-        self.scan()
+        self.assertEqual(self.scan(), 2)
+        self.assertEqual(len(self.call("GET", "/review/scans", self.admin()).json()["scans"]), 2)
 
 
 if __name__ == "__main__":

@@ -39,10 +39,10 @@ function Examples({ items, onAsk, disabled }) {
 
 /** In a "cheapest" answer, the price per 100g or mL is shown because that's what the list is sorted by. */
 function ProductLink({ product, perUnit }) {
-  const { sm, srp, per_100: unit } = product;
+  const { sm, srp, shopper, per_100: unit } = product;
   const byUnit = perUnit && unit;
-  const price = byUnit ? unit.price : srp ?? sm?.price_each;
-  const label = byUnit ? `per 100${unit.unit === "g" ? "g" : "mL"}` : srp !== null ? "DTI price" : "SM price";
+  const price = byUnit ? unit.price : srp ?? sm?.price_each ?? (shopper && shopper.price / shopper.pieces);
+  const label = byUnit ? `per 100${unit.unit === "g" ? "g" : "mL"}` : srp !== null ? "DTI price" : sm ? "SM price" : "From a shopper";
   return (
     <li>
       <Link to={`/app/product/${product.id}`} className={`flex min-h-[60px] items-center gap-3 rounded-lg py-2 hover:bg-raised ${focusRing}`}>

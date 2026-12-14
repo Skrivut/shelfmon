@@ -3,8 +3,10 @@ import { CircleCheck, TriangleAlert } from "lucide-react";
 import { api } from "../api";
 import { REVIEWED } from "../components/AppShell";
 import { focusRing } from "../components/ui";
+import AddProduct from "../components/AddProduct";
 import LoadNotice from "../components/LoadNotice";
 import { useAccount } from "../lib/account";
+import { useCatalog } from "../lib/catalog";
 import { useLoad } from "../lib/load";
 import { peso } from "../lib/prices";
 import { REASONS, SOURCES, packText, shortDate } from "../lib/reviews";
@@ -40,30 +42,33 @@ function warnings(scan, isAdmin) {
 }
 
 function outcome(scan, isAdmin) {
-  if (scan.review === "approved") return { tone: "text-good", text: "Approved" };
+  if (scan.review === "approved") return { tone: "text-good", text: scan.added ? "Approved and added to the list" : "Approved" };
   if (scan.review === "rejected") return { tone: "text-bad", text: `Rejected${isAdmin && scan.reason ? `: ${REASONS[scan.reason].toLowerCase()}` : ""}` };
   return { tone: "text-soft", text: `You said it's ${scan.owner_says}. An admin will decide.` };
 }
 
-function ScanCard({ scan, isAdmin, done, onDecided }) {
+function ScanCard({ scan, products, isAdmin, done, onDecided }) {
   const [asking, setAsking] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const { tone, text } = comparison(scan);
   const notes = warnings(scan, isAdmin);
   const result = done && outcome(scan, isAdmin);
 
-  const decide = async (decision, reason) => {
+  const act = async (save, decision) => {
     setBusy(true);
     setProblem("");
     try {
-      await api.reviewScan(scan.id, decision, reason);
+      await save();
       onDecided(scan, decision);
     } catch (error) {
       setProblem(error.status && error.status < 500 ? error.message : "We couldn't save that. Check your connection, then try again.");
       setBusy(false);
     }
   };
+  const decide = (decision, reason) => act(() => api.reviewScan(scan.id, decision, reason), decision);
+  const unlisted = isAdmin && !scan.product_id;
 
   return (
     <li className="rounded-2xl border border-line bg-card p-5">
@@ -110,9 +115,26 @@ function ScanCard({ scan, isAdmin, done, onDecided }) {
             <button type="button" onClick={() => setAsking(false)} className={`min-h-[44px] font-semibold text-soft underline underline-offset-4 sm:col-span-2 ${focusRing}`}>Cancel</button>
           </div>
         </fieldset>
+      ) : adding ? (
+        <AddProduct
+          scan={scan}
+          products={products}
+          busy={busy}
+          act={act}
+          onApproveOnly={() => decide("approve")}
+          onCancel={() => {
+            setProblem("");
+            setAdding(false);
+          }}
+          buttons={{ yes, no }}
+        />
       ) : (
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <button type="button" disabled={busy} onClick={() => decide(isAdmin ? "approve" : "right")} className={yes}>{isAdmin ? "Approve" : "It's right"}</button>
+          {unlisted ? (
+            <button type="button" onClick={() => setAdding(true)} className={yes}>Add product</button>
+          ) : (
+            <button type="button" disabled={busy} onClick={() => decide(isAdmin ? "approve" : "right")} className={yes}>{isAdmin ? "Approve" : "It's right"}</button>
+          )}
           <button type="button" disabled={busy} onClick={() => setAsking(true)} className={no}>{isAdmin ? "Reject" : "It's wrong"}</button>
         </div>
       )}
@@ -127,10 +149,12 @@ export default function ReviewPage() {
   const [done, setDone] = useState(false);
   const [message, setMessage] = useState("");
   const { data, error, reload } = useLoad(useCallback(() => api.getScansToReview(done), [done]));
+  const { products, retry: reloadProducts } = useCatalog();
 
   const decided = (scan, decision) => {
-    const words = { approve: "approved", right: "marked as right", reject: "rejected", wrong: "marked as wrong", undo: "moved back to waiting" };
+    const words = { approve: "approved", right: "marked as right", reject: "rejected", wrong: "marked as wrong", undo: scan.added ? "moved back to waiting and taken off the list" : "moved back to waiting", add: "approved and added to the list", match: "matched. Check the price again, then approve or reject it" };
     setMessage(`${scan.product_name} ${words[decision]}.`);
+    if (isAdmin) reloadProducts(); // an approval or undo can change what's in the list
     window.dispatchEvent(new Event(REVIEWED));
     reload();
   };
@@ -165,7 +189,7 @@ export default function ReviewPage() {
       ) : data.scans.length ? (
         <ul className="mt-5 space-y-4">
           {data.scans.map((scan) => (
-            <ScanCard key={`${scan.id}-${done}`} scan={scan} isAdmin={isAdmin} done={done} onDecided={decided} />
+            <ScanCard key={`${scan.id}-${scan.product_id}-${done}`} scan={scan} products={products} isAdmin={isAdmin} done={done} onDecided={decided} />
           ))}
         </ul>
       ) : (
