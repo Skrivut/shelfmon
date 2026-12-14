@@ -4,7 +4,7 @@ import {
   House, Info, ListChecks, LogIn, LogOut, Menu, MessageCircle, Moon, Package, PanelLeftClose, PanelLeftOpen, ReceiptText, ScanLine, Search, Sun, Users, X,
 } from "lucide-react";
 import { api } from "../api";
-import { canReview, useAccount } from "../lib/account";
+import { canReview, ROLES, useAccount } from "../lib/account";
 import { isDark, remember, remembered, setDark } from "../lib/look";
 import Logo from "./Logo";
 import { focusRing } from "./ui";
@@ -66,11 +66,31 @@ function MenuItem({ to, label, Icon, small, active, count, onClick }) {
   return to ? <Link to={to} aria-current={active ? "page" : undefined} {...shared}>{inside}</Link> : <button type="button" {...shared}>{inside}</button>;
 }
 
+/** Shows which account is in use. The email tells apart accounts that have the same name. */
+function WhoIsIn({ user, small }) {
+  const role = ROLES[user.role];
+  const about = `Logged in as ${user.name}, ${role}, ${user.email}`;
+  return (
+    <div title={about} className={`mb-2 flex shrink-0 items-center gap-3 border-b border-line pb-2 ${small ? "justify-center" : "px-2"}`}>
+      <span className="sr-only">{about}</span>
+      <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tint font-bold uppercase text-good">{[...user.name][0]}</span>
+      {!small && (
+        <span aria-hidden="true" className="min-w-0 leading-snug">
+          <span className="block truncate font-semibold">{user.name}</span>
+          <span className="block text-sm font-semibold text-good">{role}</span>
+          <span className="block truncate text-sm text-muted">{user.email}</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
 function MenuItems({ small, waiting, dark, onDark }) {
   const { user, logOut } = useAccount();
   const { pathname } = useLocation();
   return (
     <>
+      {user && <WhoIsIn user={user} small={small} />}
       <nav aria-label="Main menu">
         <ul className="space-y-1">
           {PAGES.filter((page) => page.shows(user)).map(({ to, label, Icon, also }) => (
@@ -80,7 +100,7 @@ function MenuItems({ small, waiting, dark, onDark }) {
           ))}
         </ul>
       </nav>
-      <div className="mt-auto space-y-1 border-t border-line pt-3">
+      <div className="mt-auto space-y-1 border-t border-line pt-2">
         <MenuItem label={dark ? "Light look" : "Dark look"} Icon={dark ? Sun : Moon} small={small} onClick={onDark} />
         {user === null && <MenuItem to="/login" label="Log in" Icon={LogIn} small={small} active={pathname === "/login" || pathname === "/signup"} />}
         {user && <MenuItem label="Log out" Icon={LogOut} small={small} onClick={logOut} />}
@@ -126,7 +146,7 @@ export default function AppShell() {
       </a>
 
       <div className={`sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto overflow-x-hidden border-r border-line bg-card p-3 transition-[width] duration-200 motion-reduce:transition-none md:flex ${small ? "w-[70px]" : "w-60"}`}>
-        <Link to="/" aria-label="ShelfMon home" className={`mb-4 flex min-h-[44px] shrink-0 items-center gap-3 rounded-lg px-2 ${focusRing}`}>
+        <Link to="/" aria-label="ShelfMon home" className={`mb-2 flex min-h-[44px] shrink-0 items-center gap-3 rounded-lg px-2 ${focusRing}`}>
           <Logo size={28} />
           {!small && <span className="text-lg font-black tracking-tight">ShelfMon</span>}
         </Link>
@@ -145,6 +165,12 @@ export default function AppShell() {
           <Logo size={26} />
           <span className="font-black tracking-tight">ShelfMon</span>
         </Link>
+        {user && (
+          <span className="ml-auto min-w-0 px-2 text-right text-sm leading-tight">
+            <span className="block truncate font-semibold"><span className="sr-only">Logged in as </span>{user.name}</span>
+            <span className="block text-muted">{ROLES[user.role]}</span>
+          </span>
+        )}
       </header>
 
       {/* A click on the dialog itself, not on something inside it, is a click on the dark area beside the menu. */}
